@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="benefit_type_souvenir" model="pao.retention.benefit.type">
+        <field name="name">Souvenir</field>
+        <field name="sequence">10</field>
+        <field name="use_product" eval="True"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Piezas</field>
+    </record>
+    <record id="benefit_type_gift" model="pao.retention.benefit.type">
+        <field name="name">Canasta o regalo</field>
+        <field name="sequence">20</field>
+        <field name="use_product" eval="True"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Piezas</field>
+    </record>
+    <record id="benefit_type_course" model="pao.retention.benefit.type">
+        <field name="name">Curso</field>
+        <field name="sequence">30</field>
+        <field name="use_product" eval="False"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Participantes</field>
+    </record>
+    <record id="benefit_type_party" model="pao.retention.benefit.type">
+        <field name="name">Fiesta de clientes</field>
+        <field name="sequence">40</field>
+        <field name="use_product" eval="False"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Asistentes</field>
+    </record>
+    <record id="benefit_type_visit" model="pao.retention.benefit.type">
+        <field name="name">Visita</field>
+        <field name="sequence">50</field>
+        <field name="use_product" eval="False"/>
+        <field name="create_event" eval="True"/>
+        <field name="quantity_help">1 (precio: total de viáticos)</field>
+    </record>
+    <record id="benefit_type_discount" model="pao.retention.benefit.type">
+        <field name="name">Descuento</field>
+        <field name="sequence">60</field>
+        <field name="use_product" eval="False"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Servicios (precio: monto descontado)</field>
+    </record>
+    <record id="benefit_type_award" model="pao.retention.benefit.type">
+        <field name="name">Reconocimiento</field>
+        <field name="sequence">70</field>
+        <field name="use_product" eval="False"/>
+        <field name="create_event" eval="False"/>
+        <field name="quantity_help">Reconocimientos otorgados</field>
+    </record>
+</odoo>

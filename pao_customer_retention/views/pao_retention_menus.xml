@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="pao_retention_menu_root"
+              name="Programa de retención"
+              parent="sale.sale_menu_root"
+              groups="sales_team.group_sale_manager"
+              sequence="45"/>
+    <menuitem id="pao_retention_menu_benefit"
+              name="Beneficios otorgados"
+              parent="pao_retention_menu_root"
+              action="pao_retention_benefit_action"
+              sequence="10"/>
+    <menuitem id="pao_retention_menu_type"
+              name="Tipos de beneficio"
+              parent="pao_retention_menu_root"
+              action="pao_retention_benefit_type_action"
+              sequence="20"/>
+</odoo>

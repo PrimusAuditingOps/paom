@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_retention" model="ir.ui.view">
+        <field name="name">res.partner.form.pao.retention</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']" position="after">
+                <page string="Programa de retención" name="pao_retention"
+                      invisible="not is_company"
+                      groups="sales_team.group_sale_salesman_all_leads">
+                    <button name="action_add_retention_benefit" type="object"
+                            string="Agregar beneficio" class="btn-secondary mb-2"/>
+                    <field name="retention_benefit_ids" readonly="1" nolabel="1">
+                        <tree decoration-muted="state == 'cancel'">
+                            <field name="date"/>
+                            <field name="type_id"/>
+                            <field name="name"/>
+                            <field name="quantity"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="price_unit"/>
+                            <field name="amount_total"/>
+                            <field name="user_id"/>
+                            <field name="note" optional="show"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'draft'"
+                                   decoration-success="state == 'delivered'"/>
+                            <button name="action_open_dialog" type="object"
+                                    icon="fa-pencil" title="Editar"
+                                    invisible="state != 'draft'"/>
+                            <button name="action_deliver" type="object"
+                                    icon="fa-check" title="Entregar"
+                                    invisible="state != 'draft'"/>
+                            <button name="action_cancel" type="object"
+                                    icon="fa-ban" title="Cancelar"
+                                    groups="sales_team.group_sale_manager"
+                                    invisible="state != 'delivered'"
+                                    confirm="El beneficio saldrá de los totales. ¿Continuar?"/>
+                        </tree>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="retention_currency_id" invisible="1"/>
+                            <field name="retention_amount_total"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pao_retention_benefit_type_view_tree" model="ir.ui.view">
+        <field name="name">pao.retention.benefit.type.tree</field>
+        <field name="model">pao.retention.benefit.type</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="quantity_help"/>
+                <field name="use_product"/>
+                <field name="create_event"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="pao_retention_benefit_type_action" model="ir.actions.act_window">
+        <field name="name">Tipos de beneficio</field>
+        <field name="res_model">pao.retention.benefit.type</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>
