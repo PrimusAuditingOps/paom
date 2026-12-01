@@ -5,7 +5,7 @@
     'summary': 'PGFS auditor QA assessment scheduling and history',
     'category': 'Services',
     'license': 'LGPL-3',
-    'depends': ['base', 'contacts', 'mail', 'purchase'],
+    'depends': ['base', 'contacts', 'mail', 'purchase', 'auditordaysoff'],
     'data': [
         'security/qa_security.xml',
         'security/ir.model.access.csv',
