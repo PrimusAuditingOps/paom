@@ -8,12 +8,18 @@ class PaoQaAssessment(models.Model):
     _name = 'pao.qa.assessments'
     _description = 'QA Assessment'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-    _order = 'target_date desc, id desc'
+    _order = "date desc, id desc"
 
     name = fields.Char(compute='_compute_name', store=True)
-    partner_id = fields.Many2one('res.partner', string='Auditor', required=True,
-                                 ondelete='restrict', index=True, tracking=True,
-                                 domain=[('ado_is_auditor', '=', True)])
+    partner_id = fields.Many2one(
+        'res.partner', 
+        string='Auditor', 
+        required=True, 
+        ondelete='restrict', 
+        index=True, 
+        tracking=True, 
+        domain=[('ado_is_auditor', '=', True)]
+    )
     qa_history_ids = fields.One2many(related='partner_id.qa_assessment_ids', string='Assessment History', readonly=True)
     first_name = fields.Char(string='First Name', compute='_compute_contact', store=True)
     last_name = fields.Char(string='Last Name', compute='_compute_contact', store=True)
@@ -22,7 +28,18 @@ class PaoQaAssessment(models.Model):
     assessment_type = fields.Selection([
         ('initial', 'Initial'), ('witness', 'Witness'),
         ('other', 'Other')], string='Assessment Type', tracking=True)
-    assessment_scope = fields.Char(string='Assessment Scope', tracking=True)
+    assessment_scope = fields.Selection(
+        [
+            ('pr', 'PR'),
+            ('any', 'Any'),
+            ('gap', 'GAP'),
+            ('wet_ph', 'Wet PH'),
+            ('gmp', 'GMP'),
+            ('sd', 'SD'),
+        ], 
+        string='Assessment Scope', 
+        tracking=True
+)
     priority = fields.Selection([
         ('0', 'Low'), ('1', 'Medium'), ('2', 'High'), ('3', 'Critical')],
         default='1', tracking=True)
@@ -31,32 +48,45 @@ class PaoQaAssessment(models.Model):
         ('in_progress', 'In Progress'), ('completed', 'Completed'),
         ('cancelled', 'Cancelled')], default='not_scheduled', required=True,
         tracking=True, index=True)
-    assessment_date = fields.Date(string='Date', tracking=True,
-                                  help='Actual completion date; required to mark completed.')
-    target_date = fields.Date(string='Target Date', index=True, tracking=True,
-                              help='Planned due date; distinct from actual completion date.')
+    assessment_date = fields.Date(string='Date', tracking=True, help='Actual completion date; required to mark completed.')
+    next_evaluation_date = fields.Date(
+        string="Next Evaluation Date",
+        tracking=True,
+        help=(
+            "Calculated from the assessment date and the auditor's "
+            "evaluation interval. QA can manually modify this date."
+        ),
+    )
     assessor_id = fields.Many2one('res.users', string='Assessor', domain=[('share', '=', False)])
     notes = fields.Text(string='Notes')
     ops_notes = fields.Text(string='Ops Notes')
-    responsible_id = fields.Many2one('res.users', string='Responsible',
-                                     domain=[('share', '=', False)], tracking=True)
+    responsible_id = fields.Many2one('res.users', string='Responsible', domain=[('share', '=', False)], tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
-    result = fields.Selection([('passed', 'Passed'), ('failed', 'Failed'),
-                               ('other', 'Other')], tracking=True)
-    source = fields.Selection([('manual', 'Manual'), ('cron', 'Automatic'),
-                               ('import', 'Imported')], default='manual', readonly=True)
+    source = fields.Selection([('manual', 'Manual'), ('cron', 'Automatic'), ('import', 'Imported')], default='manual', readonly=True)
     tracker_year = fields.Integer(string='Source Sheet Year', readonly=True)
-    cycle_date = fields.Date(string='Cycle Date', index=True, readonly=True,
-                             help='Cycle identifier for automatic records.')
-    company_id = fields.Many2one('res.company', default=lambda self: self.env.company,
-                                 required=True)
+    company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
 
-    @api.depends('partner_id', 'target_date')
+    @api.depends('partner_id', 'assessment_date')
     def _compute_name(self):
         for rec in self:
-            rec.name = '%s - %s' % (rec.partner_id.display_name or _('QA Assessment'),
-                                    rec.target_date or _('Unscheduled'))
+            rec.name = '%s - %s' % (
+                rec.partner_id.display_name or _('QA Assessment'),
+                rec.assessment_date or _('Unscheduled')
+            )
 
+    def _get_next_evaluation_date(self):
+        self.ensure_one()
+
+        if not self.assessment_date:
+            return False
+
+        interval = self.partner_id.qa_interval_years
+
+        if not interval:
+            return False
+
+        return self.assessment_date + relativedelta(years=interval)
+    
     @api.depends('partner_id', 'partner_id.name', 'partner_id.email', 'partner_id.country_id')
     def _compute_contact(self):
         for rec in self:
@@ -81,22 +111,45 @@ class PaoQaAssessment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
+
+        for record, vals in zip(records, vals_list):
+            if (
+                record.assessment_date
+                and 'next_evaluation_date' not in vals
+            ):
+                record.next_evaluation_date = (
+                    record._get_next_evaluation_date()
+                )
+
         records._subscribe_relevant_users()
         records.mapped('partner_id')._qa_recompute_next_date()
+
         return records
 
     def write(self, vals):
         old_partners = self.mapped('partner_id')
         result = super().write(vals)
+
         if {'partner_id', 'responsible_id'} & set(vals):
             self._subscribe_relevant_users()
+
         if vals.get('state') == 'completed':
-            # A manual date applies to the cycle being completed, not indefinitely.
             for partner in self.mapped('partner_id'):
                 if partner.qa_next_assessment_manual_date:
                     partner.qa_next_assessment_manual_date = False
+
+        if (
+            'assessment_date' in vals
+            and 'next_evaluation_date' not in vals
+        ):
+            for record in self:
+                record.next_evaluation_date = (
+                    record._get_next_evaluation_date()
+                )
+
         if {'partner_id', 'state', 'assessment_date'} & set(vals):
             (old_partners | self.mapped('partner_id'))._qa_recompute_next_date()
+
         return result
 
     def unlink(self):
@@ -114,32 +167,73 @@ class PaoQaAssessment(models.Model):
 
     @api.model
     def _cron_generate_due_assessments(self):
+
         today = fields.Date.context_today(self)
-        horizon = today + relativedelta(months=3)
+
         partners = self.env['res.partner'].search([
             ('ado_is_auditor', '=', True),
-            ('qa_next_assessment_date', '!=', False),
-            ('qa_next_assessment_date', '<=', horizon),
         ])
+
         for partner in partners:
-            cycle = partner.qa_next_assessment_date
-            # One outstanding record per auditor, even if the due date is edited.
+
+            last_assessment = self.search([
+                ('partner_id', '=', partner.id),
+                ('state', '=', 'completed'),
+                ('assessment_date', '!=', False),
+            ], order='assessment_date desc, id desc', limit=1)
+
+            if not last_assessment:
+                continue
+
+            # Manual date has priority over calculated date.
+            next_date = (
+                partner.qa_next_assessment_manual_date
+                or last_assessment.next_evaluation_date
+            )
+
+            if not next_date:
+                continue
+
+            creation_date = next_date - relativedelta(months=3)
+
+            if creation_date > today:
+                continue
+
             outstanding = self.search_count([
                 ('partner_id', '=', partner.id),
-                ('state', 'in', ['not_scheduled', 'scheduled', 'in_progress']),
+                ('state', 'in', [
+                    'not_scheduled',
+                    'scheduled',
+                    'in_progress',
+                ]),
             ])
+
             if outstanding:
                 continue
+
             rec = self.create({
                 'partner_id': partner.id,
-                'target_date': cycle,
-                'cycle_date': cycle,
+                'state': 'not_scheduled',
                 'responsible_id': partner.qa_responsible_id.id or False,
                 'source': 'cron',
             })
-            users = partner.qa_responsible_id | partner.qa_follower_user_ids
+
+            users = (
+                partner.qa_responsible_id
+                | partner.qa_follower_user_ids
+            )
+
             for user in users:
-                rec.activity_schedule('mail.mail_activity_data_todo', user_id=user.id,
-                                      summary=_('New QA assessment due'),
-                                      note=_('QA assessment target date: %s') % cycle)
-            rec.message_post(body=_('QA assessment generated automatically for target date %s.') % cycle)
+                rec.activity_schedule(
+                    'mail.mail_activity_data_todo',
+                    user_id=user.id,
+                    summary=_('New QA assessment due'),
+                    note=_('QA assessment target date: %s') % next_date
+                )
+
+            rec.message_post(
+                body=_(
+                    'QA assessment generated automatically. '
+                    'Next evaluation date: %s'
+                ) % next_date
+            )

@@ -1,5 +1,6 @@
 from dateutil.relativedelta import relativedelta
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError, ValidationError
 
 
 class ResPartner(models.Model):
@@ -11,22 +12,23 @@ class ResPartner(models.Model):
     qa_auditor_type = fields.Selection([
         ('first_time', 'First Time'), ('continuing', 'Continuing')],
         string='QA Auditor Type', default='first_time')
-    qa_interval_years_override = fields.Integer(string='Custom Interval (Years)',
-                                                  help='Zero uses 2 or 5 years based on auditor type.')
+    qa_interval_years_override = fields.Integer(string='Custom Interval (Years)', help='Zero uses 2 or 5 years based on auditor type.')
     qa_interval_years = fields.Integer(compute='_compute_qa_interval_years', string='Interval (Years)')
-    qa_last_assessment_date = fields.Date(compute='_compute_qa_last_date', store=True,
-                                          string='Last Completed QA Assessment')
-    qa_next_assessment_calculated_date = fields.Date(compute='_compute_qa_calculated_date',
-                                                       string='Calculated Next QA Assessment')
+    qa_last_assessment_date = fields.Date(compute='_compute_qa_last_date', store=True, string='Last Completed QA Assessment')
+    qa_next_assessment_calculated_date = fields.Date(compute='_compute_qa_calculated_date', string='Calculated Next QA Assessment')
     qa_next_assessment_manual_date = fields.Date(string='Manual Next QA Assessment Date')
-    qa_next_assessment_date = fields.Date(compute='_compute_qa_next_date', store=True,
-                                           string='Effective Next QA Assessment Date')
-    qa_responsible_id = fields.Many2one('res.users', string='QA Responsible',
-                                        domain=[('share', '=', False)])
+    qa_next_assessment_date = fields.Date(compute='_compute_qa_next_date', store=True, string='Effective Next QA Assessment Date')
+    qa_responsible_id = fields.Many2one('res.users', string='QA Responsible', domain=[('share', '=', False)])
     qa_follower_user_ids = fields.Many2many('res.users', 'pao_qa_partner_follower_rel',
                                             'partner_id', 'user_id', string='QA Notification Users',
                                             domain=[('share', '=', False)])
-
+    @api.onchange("qa_auditor_type")
+    def _onchange_qa_auditor_type(self):
+        if self.qa_auditor_type == "first_time":
+            self.qa_interval_years = 2
+        elif self.qa_auditor_type == "continuing":
+            self.qa_interval_years = 5
+    
     @api.depends('qa_assessment_ids')
     def _compute_qa_assessment_count(self):
         for partner in self:
@@ -56,8 +58,6 @@ class ResPartner(models.Model):
 
     @api.constrains('qa_interval_years_override')
     def _check_interval(self):
-        from odoo.exceptions import ValidationError
-        from odoo import _
         for partner in self:
             if partner.qa_interval_years_override < 0:
                 raise ValidationError(_('The custom QA interval cannot be negative.'))
