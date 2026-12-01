@@ -8,7 +8,7 @@ class PaoQaAssessment(models.Model):
     _name = 'pao.qa.assessments'
     _description = 'QA Assessment'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-    _order = "date desc, id desc"
+    _order = "assessment_date desc, id desc"
 
     name = fields.Char(compute='_compute_name', store=True)
     partner_id = fields.Many2one(
