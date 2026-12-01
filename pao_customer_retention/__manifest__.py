@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'PAO Programa de retención',
-    'version': '17.0.1.1.0',
+    'version': '17.0.0.1.0',
     'category': 'Sales/CRM',
     'summary': 'Registro e inversión de los beneficios otorgados a cada cliente',
     'author': 'Samuel Castro',
