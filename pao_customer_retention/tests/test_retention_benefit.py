@@ -147,3 +147,50 @@ class TestRetentionBenefit(TransactionCase):
     def test_own_documents_salesperson_has_no_access(self):
         with self.assertRaises(AccessError):
             self.env['pao.retention.benefit'].with_user(self.own_only).search([])
+
+    def test_visit_creates_and_maintains_event(self):
+        visit = self.env.ref('pao_customer_retention.benefit_type_visit')
+        benefit = self.env['pao.retention.benefit'].with_user(self.seller).create({
+            'partner_id': self.customer.id,
+            'type_id': visit.id,
+            'name': 'Visita de prueba',
+            'date': '2027-01-15',
+            'price_unit': 800,
+        })
+        event = benefit.sudo().calendar_event_id
+        self.assertEqual(str(event.start_date), '2027-01-15')
+        self.assertEqual(event.partner_ids, self.seller.partner_id)
+        benefit.write({'date': '2027-01-20'})
+        self.assertEqual(str(event.start_date), '2027-01-20')
+        with self.assertRaises(UserError):
+            benefit.write({'calendar_event_id': False})
+        benefit.action_deliver()
+        benefit.with_user(self.manager).action_cancel()
+        self.assertFalse(event.active)
+
+    def test_deleting_draft_visit_removes_event(self):
+        visit = self.env.ref('pao_customer_retention.benefit_type_visit')
+        benefit = self.env['pao.retention.benefit'].with_user(self.seller).create({
+            'partner_id': self.customer.id,
+            'type_id': visit.id,
+            'name': 'Visita de prueba',
+        })
+        event = benefit.sudo().calendar_event_id
+        benefit.unlink()
+        self.assertFalse(event.exists())
+
+    def test_mass_assignment_creates_drafts(self):
+        other = self.env['res.partner'].create(
+            {'name': 'Segundo cliente de prueba', 'is_company': True})
+        wizard = self.env['pao.retention.mass.wizard'].with_user(self.seller).create({
+            'partner_ids': [(6, 0, (self.customer | other).ids)],
+            'type_id': self.course.id,
+            'name': 'Curso masivo',
+            'quantity': 2,
+            'price_unit': 100,
+        })
+        action = wizard.action_create_benefits()
+        benefits = self.env['pao.retention.benefit'].search(action['domain'])
+        self.assertEqual(benefits.partner_id, self.customer | other)
+        self.assertEqual(set(benefits.mapped('state')), {'draft'})
+        self.assertEqual(sum(benefits.mapped('amount_total')), 400)

@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
+from datetime import datetime, time
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import float_compare
+from odoo.tools import clean_context, float_compare
 
 
 class PaoRetentionBenefit(models.Model):
@@ -55,6 +57,9 @@ class PaoRetentionBenefit(models.Model):
         'stock.move', string='Salida de inventario', readonly=True, copy=False)
     return_move_id = fields.Many2one(
         'stock.move', string='Devolución de inventario', readonly=True, copy=False)
+    calendar_event_id = fields.Many2one(
+        'calendar.event', string='Cita', readonly=True, copy=False,
+        ondelete='set null')
 
     @api.depends('product_id')
     def _compute_name(self):
@@ -115,16 +120,30 @@ class PaoRetentionBenefit(models.Model):
             raise UserError(_('Un beneficio nuevo siempre inicia en borrador.'))
         if any(b.sudo().stock_move_id or b.sudo().return_move_id for b in benefits):
             raise UserError(_('Los movimientos de inventario los genera el sistema.'))
+        if any(b.sudo().calendar_event_id for b in benefits):
+            raise UserError(_('Las citas las genera el sistema.'))
+        benefits._sync_calendar_event()
         return benefits
 
     def write(self, vals):
         if 'stock_move_id' in vals or 'return_move_id' in vals:
             raise UserError(_('Los movimientos de inventario los genera el sistema.'))
+        if 'calendar_event_id' in vals:
+            raise UserError(_('Las citas las genera el sistema.'))
         if 'state' in vals:
             raise UserError(_('Usa los botones Entregar o Cancelar para cambiar el estado.'))
         if any(benefit.state != 'draft' for benefit in self):
             raise UserError(_('Solo se pueden editar beneficios en borrador.'))
-        return super().write(vals)
+        result = super().write(vals)
+        if {'type_id', 'date', 'name', 'user_id', 'partner_id'} & set(vals):
+            self._sync_calendar_event()
+        return result
+
+    def unlink(self):
+        events = self.sudo().calendar_event_id
+        result = super().unlink()
+        events.unlink()
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_draft(self):
@@ -144,6 +163,8 @@ class PaoRetentionBenefit(models.Model):
                 benefit.price_unit = benefit._get_product_cost()
                 vals['stock_move_id'] = benefit._deliver_stock().id
             super(PaoRetentionBenefit, benefit).write(vals)
+            # La visita ya se hizo: cerrar la actividad pendiente de la cita.
+            benefit.sudo().calendar_event_id.activity_ids.action_feedback()
         return True
 
     def action_cancel(self):
@@ -160,7 +181,54 @@ class PaoRetentionBenefit(models.Model):
                 vals['return_move_id'] = benefit._do_stock_move(
                     move.location_dest_id, move.location_id, origin_move=move).id
             super(PaoRetentionBenefit, benefit).write(vals)
+            event = benefit.sudo().calendar_event_id
+            event.activity_ids.unlink()
+            event.write({'active': False})
         return True
+
+    def _sync_calendar_event(self):
+        """Crea, actualiza o quita la cita según el tipo de beneficio."""
+        # Sin correos de invitación; el cliente no se agrega como asistente.
+        context = dict(
+            clean_context(self.env.context),
+            no_mail_to_attendees=True, mail_activity_quick_update=True)
+        Event = self.env['calendar.event'].sudo().with_context(context)
+        partner_model_id = self.env['ir.model']._get_id('res.partner')
+        for benefit in self:
+            event = benefit.sudo().calendar_event_id.with_context(context)
+            # Si cambia el cliente la cita se vuelve a crear en su ficha.
+            if event and (not benefit.type_id.create_event
+                          or event.res_id != benefit.partner_id.id):
+                event.unlink()
+                event = Event.browse()
+            if not benefit.type_id.create_event:
+                continue
+            vals = {
+                'name': _('%(name)s - %(partner)s',
+                          name=benefit.name, partner=benefit.partner_id.display_name),
+                'allday': True,
+                'start': datetime.combine(benefit.date, time(8)),
+                'stop': datetime.combine(benefit.date, time(18)),
+                'user_id': benefit.user_id.id,
+                'partner_ids': [(6, 0, benefit.user_id.partner_id.ids)],
+            }
+            if event:
+                event.write(vals)
+            else:
+                event = Event.create(dict(
+                    vals, res_model_id=partner_model_id, res_id=benefit.partner_id.id))
+                super(PaoRetentionBenefit, benefit).write({'calendar_event_id': event.id})
+
+    def action_open_event(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Cita'),
+            'res_model': 'calendar.event',
+            'res_id': self.calendar_event_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     def _deliver_stock(self):
         """Descuenta el producto de la ubicación del responsable."""

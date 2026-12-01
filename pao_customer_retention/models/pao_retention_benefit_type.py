@@ -15,7 +15,7 @@ class PaoRetentionBenefitType(models.Model):
         help='La línea pide un producto y toma su costo como precio unitario.')
     create_event = fields.Boolean(
         string='Crea cita en calendario',
-        help='Reservado para la fase de agenda; todavía no crea citas.')
+        help='Al guardar el beneficio se crea una cita para el responsable en la fecha indicada.')
     quantity_help = fields.Char(string='Qué se captura en cantidad')
 
     _sql_constraints = [

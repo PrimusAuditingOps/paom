@@ -22,4 +22,9 @@
               parent="pao_retention_menu_root"
               action="pao_retention_stock_action"
               sequence="15"/>
+    <menuitem id="pao_retention_menu_mass"
+              name="Asignación masiva"
+              parent="pao_retention_menu_root"
+              action="pao_retention_mass_wizard_action"
+              sequence="12"/>
 </odoo>

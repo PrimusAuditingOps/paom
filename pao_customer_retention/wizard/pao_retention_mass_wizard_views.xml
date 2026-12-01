@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pao_retention_mass_wizard_view_form" model="ir.ui.view">
+        <field name="name">pao.retention.mass.wizard.form</field>
+        <field name="model">pao.retention.mass.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Asignación masiva">
+                <field name="use_product" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="type_id" options="{'no_create': True}"/>
+                        <field name="product_id" invisible="not use_product"
+                               required="use_product" options="{'no_create': True}"/>
+                        <field name="name" invisible="use_product" required="not use_product"/>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="quantity"/>
+                        <field name="price_unit" invisible="use_product"/>
+                        <field name="user_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <field name="partner_ids" widget="many2many_tags"
+                       placeholder="Clientes (empresas)" options="{'no_create': True}"/>
+                <field name="note" placeholder="Observaciones"/>
+                <footer>
+                    <button name="action_create_benefits" type="object"
+                            string="Crear en borrador" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="pao_retention_mass_wizard_action" model="ir.actions.act_window">
+        <field name="name">Asignación masiva</field>
+        <field name="res_model">pao.retention.mass.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+    </record>
+</odoo>

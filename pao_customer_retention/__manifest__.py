@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'PAO Programa de retención',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'category': 'Sales/CRM',
     'summary': 'Registro e inversión de los beneficios otorgados a cada cliente',
     'author': 'Samuel Castro',
     'license': 'LGPL-3',
     'depends': [
+        'calendar',
         'contacts',
         'sale',
         'stock',
@@ -20,6 +21,7 @@
         'views/res_partner_views.xml',
         'views/stock_location_views.xml',
         'views/pao_retention_stock_views.xml',
+        'wizard/pao_retention_mass_wizard_views.xml',
         'views/pao_retention_menus.xml',
     ],
     'installable': True,
