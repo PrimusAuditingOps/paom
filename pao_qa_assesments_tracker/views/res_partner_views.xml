@@ -32,11 +32,10 @@
                     <field name="qa_assessment_ids" readonly="1">
                         <tree>
                             <field name="assessment_date"/>
-                            <field name="target_date"/>
+                            <field name="next_evaluation_date"/>
                             <field name="assessment_type"/>
                             <field name="assessment_scope"/>
                             <field name="state"/>
-                            <field name="result"/>
                         </tree>
                     </field>
                 </page>
