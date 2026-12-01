@@ -2,3 +2,4 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_pao_retention_benefit_all_leads,pao.retention.benefit all leads,model_pao_retention_benefit,sales_team.group_sale_salesman_all_leads,1,1,1,1
 access_pao_retention_type_all_leads,pao.retention.benefit.type all leads,model_pao_retention_benefit_type,sales_team.group_sale_salesman_all_leads,1,0,0,0
 access_pao_retention_type_manager,pao.retention.benefit.type manager,model_pao_retention_benefit_type,sales_team.group_sale_manager,1,1,1,1
+access_pao_retention_stock_all_leads,pao.retention.stock all leads,model_pao_retention_stock,sales_team.group_sale_salesman_all_leads,1,0,0,0

@@ -9,6 +9,7 @@
     'depends': [
         'contacts',
         'sale',
+        'stock',
     ],
     'data': [
         'security/pao_retention_security.xml',
@@ -17,6 +18,8 @@
         'views/pao_retention_benefit_type_views.xml',
         'views/pao_retention_benefit_views.xml',
         'views/res_partner_views.xml',
+        'views/stock_location_views.xml',
+        'views/pao_retention_stock_views.xml',
         'views/pao_retention_menus.xml',
     ],
     'installable': True,
