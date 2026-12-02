@@ -68,9 +68,9 @@ class PaoQaAssessment(models.Model):
 
 
     current_indicator = fields.Char(
-        string="",
-        compute="_compute_current_indicator",
-    )
+    string="",
+    compute="_compute_current_indicator",
+)
 
     @api.depends_context('current_assessment_id')
     def _compute_current_indicator(self):
@@ -78,7 +78,9 @@ class PaoQaAssessment(models.Model):
 
         for rec in self:
             rec.current_indicator = (
-                'current' if rec.id == current_id else False
+                'Current'
+                if current_id and rec.id == int(current_id)
+                else False
             )
 
     @api.depends('partner_id', 'assessment_date')
