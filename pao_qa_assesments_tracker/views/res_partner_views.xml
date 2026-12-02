@@ -15,17 +15,16 @@
             <xpath expr="//notebook" position="inside">
                 <page name="qa_assessments" string="QA Assessments" invisible="not ado_is_auditor" groups="pao_qa_assesments_tracker.group_qa_user">
                     <group>
-                        <group>
+                        <group string="Assessment Settings">
                             <field name="qa_auditor_type"/>
-                            <field name="qa_interval_years_override"/>
-                            <field name="qa_interval_years" readonly="1"/>
+                            <field name="qa_use_custom_interval"/>
+                            <field name="qa_interval_years" readonly="not qa_use_custom_interval"/>
                             <field name="qa_responsible_id"/>
                         </group>
-                        <group>
+                        <group string="Assessment Dates">
                             <field name="qa_last_assessment_date" readonly="1"/>
-                            <field name="qa_next_assessment_calculated_date" readonly="1"/>
-                            <field name="qa_next_assessment_manual_date"/>
-                            <field name="qa_next_assessment_date" readonly="1"/>
+                            <field name="qa_use_manual_next_date"/>
+                            <field name="qa_next_assessment_date" readonly="not qa_use_manual_next_date"/>
                             <field name="qa_follower_user_ids" widget="many2many_tags"/>
                         </group>
                     </group>
