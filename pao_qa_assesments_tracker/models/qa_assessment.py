@@ -76,6 +76,14 @@ class PaoQaAssessment(models.Model):
     def _compute_current_indicator(self):
         for rec in self:
             rec.current_indicator = 'current'
+            
+    @api.depends('partner_id', 'assessment_date')
+    def _compute_name(self):
+        for rec in self:
+            rec.name = '%s - %s' % (
+                rec.partner_id.display_name or _('QA Assessment'),
+                rec.assessment_date or _('Unscheduled')
+            )
 
     def _get_next_evaluation_date(self):
         self.ensure_one()
