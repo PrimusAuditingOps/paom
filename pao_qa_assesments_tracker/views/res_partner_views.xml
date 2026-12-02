@@ -14,20 +14,26 @@
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="qa_assessments" string="QA Assessments" invisible="not ado_is_auditor" groups="pao_qa_assesments_tracker.group_qa_user">
-                    <group>
+
+                    <group col="2">
+
                         <group string="Assessment Settings">
                             <field name="qa_auditor_type"/>
-                            <field name="qa_use_custom_interval"/>
                             <field name="qa_interval_years" readonly="not qa_use_custom_interval"/>
-                            <field name="qa_responsible_id"/>
+                            <field name="qa_use_custom_interval"/>
                         </group>
-                        <group string="Assessment Dates">
+
+                        <group string="Next Assessment">
                             <field name="qa_last_assessment_date" readonly="1"/>
-                            <field name="qa_use_manual_next_date"/>
                             <field name="qa_next_assessment_date" readonly="not qa_use_manual_next_date"/>
-                            <field name="qa_follower_user_ids" widget="many2many_tags"/>
+                            <field name="qa_use_manual_next_date"/>
                         </group>
                     </group>
+                    <group string="Notifications">
+                        <field name="qa_responsible_id"/>
+                        <field name="qa_follower_user_ids" widget="many2many_tags"/>
+                    </group>
+                    <separator string="Assessment History"/>
                     <field name="qa_assessment_ids" readonly="1" context="{'from_qa_history': True}">
                         <tree>
                             <field name="assessment_date"/>

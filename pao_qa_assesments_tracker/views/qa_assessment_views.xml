@@ -53,7 +53,7 @@
                             <field name="purchase_order_id" readonly="state == 'completed'"/>
                             <field name="source" readonly="1"/>
                             <field name="tracker_year" readonly="1" invisible="source != 'import' or not tracker_year"/>
-                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'completed'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
                     </group>
                     <notebook>

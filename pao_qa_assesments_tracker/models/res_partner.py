@@ -70,7 +70,7 @@ class ResPartner(models.Model):
     qa_responsible_id = fields.Many2one(
         'res.users',
         string='QA Responsible',
-        domain=[('share', '=', False)],
+        domain="[('share', '=', False), ('company_ids', 'in', [company_id])]",
     )
 
     qa_follower_user_ids = fields.Many2many(

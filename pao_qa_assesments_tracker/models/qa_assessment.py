@@ -85,12 +85,12 @@ class PaoQaAssessment(models.Model):
         ),
     )
 
-    assessor_id = fields.Many2one('res.users', string='Assessor', domain=[('share', '=', False)],)
+    assessor_id = fields.Many2one('res.users', string='Assessor', domain="[('share', '=', False), ('company_ids', 'in', [company_id])]")
 
     notes = fields.Text(string='Notes')
     ops_notes = fields.Text(string='Ops Notes')
 
-    responsible_id = fields.Many2one('res.users',string='Responsible',domain=[('share', '=', False)],tracking=True,)
+    responsible_id = fields.Many2one('res.users',string='Responsible',domain="[('share', '=', False), ('company_ids', 'in', [company_id])]", tracking=True,)
 
     purchase_order_id = fields.Many2one('purchase.order',string='Purchase Order',)
 
@@ -104,7 +104,7 @@ class PaoQaAssessment(models.Model):
         readonly=True,
     )
 
-    tracker_year = fields.Integer(string='Source Sheet Year',readonly=True,)
+    tracker_year = fields.Integer(string='Source Sheet Year', readonly=True,)
 
     company_id = fields.Many2one('res.company',default=lambda self: self.env.company,required=True,)
 
