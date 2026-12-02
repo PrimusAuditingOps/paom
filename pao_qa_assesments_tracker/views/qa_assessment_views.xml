@@ -27,7 +27,7 @@
         <field name="arch" type="xml">
             <form string="QA Assessment">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,in_progress,completed"/>
+                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,in_progress,completed" options="{'clickable': True}"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -53,7 +53,7 @@
                             <field name="responsible_id"/>
                             <field name="purchase_order_id"/>
                             <field name="source" readonly="1"/>
-                            <field name="tracker_year" readonly="1"/>
+                            <field name="tracker_year" readonly="1" invisible="source != 'import' or not tracker_year"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
@@ -64,13 +64,17 @@
                         </page>
                         <page string="Assessment History">
                             <field name="partner_id" invisible="1"/>
-                            <field name="qa_history_ids" readonly="1">
-                                <tree>
+                            <field name="qa_history_ids" readonly="1" context="{'current_assessment_id': id}">
+                                <tree decoration-success="id == parent.id">
+                                    <field name="id" column_invisible="True"/>
+
                                     <field name="assessment_date"/>
                                     <field name="next_evaluation_date"/>
                                     <field name="assessment_type"/>
                                     <field name="assessment_scope"/>
                                     <field name="state"/>
+
+                                    <field name="current_indicator" string="" widget="badge" decoration-success="current_indicator == 'Current'"/>
                                 </tree>
                             </field>
                         </page>

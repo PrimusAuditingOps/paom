@@ -30,11 +30,11 @@ class PaoQaAssessment(models.Model):
         ('other', 'Other')], string='Assessment Type', tracking=True)
     assessment_scope = fields.Selection(
         [
-            ('pr', 'PR'),
             ('any', 'Any'),
             ('gap', 'GAP'),
-            ('wet_ph', 'Wet PH'),
             ('gmp', 'GMP'),
+            ('pr', 'PR'),
+            ('wet_ph', 'Wet PH'),
             ('sd', 'SD'),
         ], 
         string='Assessment Scope', 
@@ -65,6 +65,20 @@ class PaoQaAssessment(models.Model):
     source = fields.Selection([('manual', 'Manual'), ('cron', 'Automatic'), ('import', 'Imported')], default='manual', readonly=True)
     tracker_year = fields.Integer(string='Source Sheet Year', readonly=True)
     company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
+
+
+    current_indicator = fields.Char(
+        string="",
+        compute="_compute_current_indicator",
+    )
+
+    def _compute_current_indicator(self):
+        current_id = self.env.context.get('current_assessment_id')
+
+        for rec in self:
+            rec.current_indicator = (
+                'Current' if rec.id == current_id else False
+            )
 
     @api.depends('partner_id', 'assessment_date')
     def _compute_name(self):
