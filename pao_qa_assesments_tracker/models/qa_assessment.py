@@ -68,7 +68,7 @@ class PaoQaAssessment(models.Model):
 
 
     current_indicator = fields.Selection(
-        [('current', 'Current')],
+        [('current', 'Currently Viewing')],
         string='',
         compute='_compute_current_indicator',
     )
