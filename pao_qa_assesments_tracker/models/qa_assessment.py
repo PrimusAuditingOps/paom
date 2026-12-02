@@ -351,7 +351,6 @@ class PaoQaAssessment(models.Model):
         return [
             'not_scheduled',
             'scheduled',
-            'in_progress',
+            'pending_report',
             'completed',
-            'cancelled',
         ]
