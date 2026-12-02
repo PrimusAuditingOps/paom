@@ -29,8 +29,9 @@ class PaoQaAssessment(models.Model):
     email = fields.Char(string='Email')
     country_id = fields.Many2one('res.country', string='Country')
     assessment_type = fields.Selection([
-        ('initial', 'Initial'), ('witness', 'Witness'),
-        ('other', 'Other')], string='Assessment Type', tracking=True)
+        ('initial', 'Initial'), ('witness', 'Witness')], 
+        string='Assessment Type', tracking=True
+    )
     assessment_scope = fields.Selection(
         [
             ('any', 'Any'),
@@ -44,13 +45,12 @@ class PaoQaAssessment(models.Model):
         tracking=True
 )
     priority = fields.Selection([
-        ('0', 'Low'), ('1', 'Medium'), ('2', 'High'), ('3', 'Critical')],
-        default='1', tracking=True)
+        ('critical', 'Critical')], ('high', 'High'), ('medium', 'Medium'), ('low', 'Low'),
+        default='low', tracking=True)
     state = fields.Selection([
         ('not_scheduled', 'Not Scheduled'), ('scheduled', 'Scheduled'),
-        ('in_progress', 'In Progress'), ('completed', 'Completed'),
-        ('cancelled', 'Cancelled')], default='not_scheduled', required=True,
-        tracking=True, index=True)
+        ('pending_report', 'Pending Report'), ('completed', 'Completed')], 
+        default='not_scheduled', required=True, tracking=True, index=True)
     assessment_date = fields.Date(string='Date', tracking=True, help='Actual completion date; required to mark completed.')
     next_evaluation_date = fields.Date(
         string="Next Evaluation Date",
@@ -223,6 +223,11 @@ class PaoQaAssessment(models.Model):
         return records
 
     def write(self, vals):
+        if any(rec.state == 'completed' for rec in self):
+            raise ValidationError(
+                _('Completed assessments cannot be modified.')
+            )
+
         old_partners = self.mapped('partner_id')
         result = super().write(vals)
 

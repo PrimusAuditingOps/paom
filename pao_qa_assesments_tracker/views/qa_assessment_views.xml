@@ -36,30 +36,30 @@
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id"/>
-                            <field name="first_name"/>
-                            <field name="last_name"/>
-                            <field name="email"/>
-                            <field name="country_id"/>
-                            <field name="assessment_type"/>
-                            <field name="assessment_scope"/>
-                            <field name="priority"/>
+                            <field name="partner_id" readonly="state == 'completed'"/>
+                            <field name="first_name" readonly="state == 'completed'"/>
+                            <field name="last_name" readonly="state == 'completed'"/>
+                            <field name="email" readonly="state == 'completed'"/>
+                            <field name="country_id" readonly="state == 'completed'"/>
+                            <field name="assessment_type" readonly="state == 'completed'"/>
+                            <field name="assessment_scope" readonly="state == 'completed'"/>
+                            <field name="priority" readonly="state == 'completed'"/>
                         </group>
                         <group>
-                            <field name="next_evaluation_date"/>
-                            <field name="assessment_date"/>
-                            <field name="assessor_id"/>
-                            <field name="responsible_id"/>
-                            <field name="purchase_order_id"/>
+                            <field name="next_evaluation_date" readonly="state == 'completed'"/>
+                            <field name="assessment_date" readonly="state == 'completed'"/>
+                            <field name="assessor_id" readonly="state == 'completed'"/>
+                            <field name="responsible_id" readonly="state == 'completed'"/>
+                            <field name="purchase_order_id" readonly="state == 'completed'"/>
                             <field name="source" readonly="1"/>
                             <field name="tracker_year" readonly="1" invisible="source != 'import' or not tracker_year"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'completed'"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Notes">
-                            <field name="notes" placeholder="Assessment notes..."/>
-                            <field name="ops_notes" placeholder="Operational notes..."/>
+                            <field name="notes" placeholder="Assessment notes..." readonly="state == 'completed'"/>
+                            <field name="ops_notes" placeholder="Operational notes..." readonly="state == 'completed'"/>
                         </page>
                         <page string="Assessment History">
                             <field name="partner_id" invisible="1"/>
@@ -90,20 +90,31 @@
         <field name="model">pao.qa.assessments</field>
         <field name="arch" type="xml">
             <kanban default_group_by="state">
-                <field name="name"/>
-                <field name="partner_id"/>
-                <field name="next_evaluation_date"/>
+                <field name="first_name"/>
+                <field name="last_name"/>
+                <field name="email"/>
+                <field name="assessment_date"/>
                 <field name="responsible_id"/>
+
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
                             <strong>
-                                <field name="partner_id"/>
+                                <field name="first_name"/>
+                                <field name="last_name"/>
                             </strong>
+
                             <div>
-                                <field name="next_evaluation_date"/>
+                                <field name="email"/>
                             </div>
+
                             <div>
+                                <span>Assessment Date: </span>
+                                <field name="assessment_date"/>
+                            </div>
+
+                            <div>
+                                <span>Responsible: </span>
                                 <field name="responsible_id"/>
                             </div>
                         </div>
