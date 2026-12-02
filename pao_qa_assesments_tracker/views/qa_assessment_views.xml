@@ -26,7 +26,7 @@
         <field name="arch" type="xml">
             <form string="QA Assessment">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,in_progress,completed" options="{'clickable': True}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -131,7 +131,7 @@
                 <field name="partner_id"/>
                 <field name="responsible_id"/>
                 <field name="assessment_scope"/>
-                <filter name="pending" string="Pending" domain="[('state','in',['not_scheduled','scheduled','in_progress'])]"/>
+                <filter name="pending" string="Pending" domain="[('state','in',['not_scheduled','scheduled','pending_report'])]"/>
                 <filter name="completed" string="Completed" domain="[('state','=','completed')]"/>
                 <group expand="0" string="Group By">
                     <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
