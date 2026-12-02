@@ -100,8 +100,7 @@
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
                             <strong>
-                                <field name="first_name"/>
-                                <field name="last_name"/>
+                                <field name="first_name"/> <field name="last_name"/>
                             </strong>
 
                             <div>

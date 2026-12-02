@@ -1,3 +1,4 @@
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
@@ -40,25 +41,41 @@ class PaoQaAssessment(models.Model):
             ('pr', 'PR'),
             ('wet_ph', 'Wet PH'),
             ('sd', 'SD'),
-        ], 
-        string='Assessment Scope', 
-        tracking=True
+        ],
+        string='Assessment Scope',
+        tracking=True,
     )
     priority = fields.Selection(
-    selection=[
-        ('critical', 'Critical'),
-        ('high', 'High'),
-        ('medium', 'Medium'),
-        ('low', 'Low'),
-    ],
-    default='low',
-    tracking=True,
-)
-    state = fields.Selection([
-        ('not_scheduled', 'Not Scheduled'), ('scheduled', 'Scheduled'),
-        ('pending_report', 'Pending Report'), ('completed', 'Completed')], 
-        default='not_scheduled', required=True, tracking=True, index=True, group_expand='_group_expand_states',)
-    assessment_date = fields.Date(string='Date', tracking=True, help='Actual completion date; required to mark completed.')
+        selection=[
+            ('critical', 'Critical'),
+            ('high', 'High'),
+            ('medium', 'Medium'),
+            ('low', 'Low'),
+        ],
+        default='low',
+        tracking=True,
+    )
+
+    state = fields.Selection(
+        [
+            ('not_scheduled', 'Not Scheduled'),
+            ('scheduled', 'Scheduled'),
+            ('pending_report', 'Pending Report'),
+            ('completed', 'Completed'),
+        ],
+        default='not_scheduled',
+        required=True,
+        tracking=True,
+        index=True,
+        group_expand='_group_expand_states',
+    )
+
+    assessment_date = fields.Date(
+        string='Date',
+        tracking=True,
+        help='Actual completion date; required to mark completed.',
+    )
+
     next_evaluation_date = fields.Date(
         string="Next Evaluation Date",
         tracking=True,
@@ -67,21 +84,39 @@ class PaoQaAssessment(models.Model):
             "evaluation interval. QA can manually modify this date."
         ),
     )
-    assessor_id = fields.Many2one('res.users', string='Assessor', domain=[('share', '=', False)])
+
+    assessor_id = fields.Many2one('res.users', string='Assessor', domain=[('share', '=', False)],)
+
     notes = fields.Text(string='Notes')
     ops_notes = fields.Text(string='Ops Notes')
-    responsible_id = fields.Many2one('res.users', string='Responsible', domain=[('share', '=', False)], tracking=True)
-    purchase_order_id = fields.Many2one('purchase.order', string='Purchase Order')
-    source = fields.Selection([('manual', 'Manual'), ('cron', 'Automatic'), ('import', 'Imported')], default='manual', readonly=True)
-    tracker_year = fields.Integer(string='Source Sheet Year', readonly=True)
-    company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
 
+    responsible_id = fields.Many2one('res.users',string='Responsible',domain=[('share', '=', False)],tracking=True,)
+
+    purchase_order_id = fields.Many2one('purchase.order',string='Purchase Order',)
+
+    source = fields.Selection(
+        [
+            ('manual', 'Manual'),
+            ('cron', 'Automatic'),
+            ('import', 'Imported'),
+        ],
+        default='manual',
+        readonly=True,
+    )
+
+    tracker_year = fields.Integer(string='Source Sheet Year',readonly=True,)
+
+    company_id = fields.Many2one('res.company',default=lambda self: self.env.company,required=True,)
 
     current_indicator = fields.Selection(
         [('current', 'Currently Viewing')],
         string='',
         compute='_compute_current_indicator',
     )
+
+    # ---------------------------------------------------------
+    # Display fields
+    # ---------------------------------------------------------
 
     def _compute_current_indicator(self):
         for rec in self:
@@ -104,10 +139,14 @@ class PaoQaAssessment(models.Model):
                 rec.assessment_date or _('Unscheduled')
             )
 
+    # ---------------------------------------------------------
+    # Next evaluation date
+    # ---------------------------------------------------------
+
     def _get_next_evaluation_date(self):
         self.ensure_one()
 
-        if not self.assessment_date:
+        if not self.assessment_date or not self.partner_id:
             return False
 
         interval = self.partner_id.qa_interval_years
@@ -115,8 +154,15 @@ class PaoQaAssessment(models.Model):
         if not interval:
             return False
 
-        return self.assessment_date + relativedelta(years=interval)
-    
+        return (
+            self.assessment_date
+            + relativedelta(years=interval)
+        )
+
+    # ---------------------------------------------------------
+    # Auditor name parsing
+    # ---------------------------------------------------------
+
     def _split_partner_name(self, name):
         words = (name or '').split()
 
@@ -131,7 +177,7 @@ class PaoQaAssessment(models.Model):
             return words[0], words[middle]
 
         return words[0], words[1]
-    
+
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
         if self.partner_id:
@@ -143,6 +189,13 @@ class PaoQaAssessment(models.Model):
             self.last_name = last_name
             self.email = self.partner_id.email
             self.country_id = self.partner_id.country_id
+            self.responsible_id = (
+                self.partner_id.qa_responsible_id
+            )
+
+    # ---------------------------------------------------------
+    # Assessment history
+    # ---------------------------------------------------------
 
     @api.depends('partner_id', 'email')
     def _compute_qa_history_ids(self):
@@ -174,7 +227,19 @@ class PaoQaAssessment(models.Model):
                 history = rec if rec.id else Assessment
 
             rec.qa_history_ids = history
-    
+
+    # ---------------------------------------------------------
+    # Validations
+    # ---------------------------------------------------------
+
+    @api.constrains('state', 'partner_id')
+    def _check_partner_required_for_state(self):
+        for rec in self:
+            if rec.state != 'not_scheduled' and not rec.partner_id:
+                raise ValidationError(
+                    _('An Auditor contact is required for this assessment status.')
+                )
+
     @api.constrains('partner_id','first_name','last_name','email','country_id',
     )
     def _check_auditor_and_contact_info(self):
@@ -184,6 +249,7 @@ class PaoQaAssessment(models.Model):
                     raise ValidationError(
                         _('Only contacts marked as auditors can have QA assessments.')
                     )
+
             else:
                 missing_fields = []
 
@@ -201,15 +267,23 @@ class PaoQaAssessment(models.Model):
 
                 if missing_fields:
                     raise ValidationError(
-                        _('When no Auditor contact is selected, the following '
-                        'fields are required: %s') % ', '.join(missing_fields)
+                        _(
+                            'When no Auditor contact is selected, the following '
+                            'fields are required: %s'
+                        ) % ', '.join(missing_fields)
                     )
 
     @api.constrains('state', 'assessment_date')
     def _check_completion_date(self):
         for rec in self:
             if rec.state == 'completed' and not rec.assessment_date:
-                raise ValidationError(_('A completed assessment requires an actual assessment date.'))
+                raise ValidationError(
+                    _('A completed assessment requires an actual assessment date.')
+                )
+
+    # ---------------------------------------------------------
+    # Create
+    # ---------------------------------------------------------
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -220,69 +294,151 @@ class PaoQaAssessment(models.Model):
                 record.assessment_date
                 and 'next_evaluation_date' not in vals
             ):
-                record.next_evaluation_date = (
-                    record._get_next_evaluation_date()
-                )
+                # Bypass the custom write protection because this
+                # is an internal calculation during record creation.
+                super(PaoQaAssessment, record).write({
+                    'next_evaluation_date':
+                        record._get_next_evaluation_date(),
+                })
+
+            # Use the contact's configured responsible if none
+            # was explicitly provided.
+            if (
+                record.partner_id
+                and not record.responsible_id
+                and record.partner_id.qa_responsible_id
+            ):
+                super(PaoQaAssessment, record).write({
+                    'responsible_id':
+                        record.partner_id.qa_responsible_id.id,
+                })
 
         records._subscribe_relevant_users()
+
         records.mapped('partner_id')._qa_recompute_next_date()
 
         return records
 
+    # ---------------------------------------------------------
+    # Write
+    # ---------------------------------------------------------
+
     def write(self, vals):
+
+        # Completed assessments cannot be modified.
+        # The only permitted operation is reverting their state.
+        #
+        # Preserve this protection exactly as in the current model.
+
         for rec in self:
             if rec.state == 'completed':
-                if set(vals.keys()) != {'state'} or vals.get('state') == 'completed':
+                if (
+                    set(vals.keys()) != {'state'}
+                    or vals.get('state') == 'completed'
+                ):
                     raise ValidationError(
                         _('Completed assessments cannot be modified. '
-                        'Revert the status first.')
+                          'Revert the status first.')
                     )
 
         old_partners = self.mapped('partner_id')
 
         result = super().write(vals)
 
+        new_partners = self.mapped('partner_id')
+
         if {'partner_id', 'responsible_id'} & set(vals):
             self._subscribe_relevant_users()
 
+        # When an assessment becomes completed, disable the manual
+        # next-date mode on its auditor contact.
+        #
+        # The contact will then calculate the next date using the
+        # actual completion date and its current interval.
+
         if vals.get('state') == 'completed':
-            for partner in self.mapped('partner_id'):
-                if partner.qa_next_assessment_manual_date:
-                    partner.qa_next_assessment_manual_date = False
+            manual_partners = new_partners.filtered(
+                'qa_use_manual_next_date'
+            )
 
-        if 'assessment_date' in vals and 'next_evaluation_date' not in vals:
+            if manual_partners:
+                manual_partners.write({
+                    'qa_use_manual_next_date': False,
+                })
+
+        # Update the individual assessment's next evaluation date
+        # when its assessment date or auditor changes.
+        #
+        # Bypass the custom write protection for this internal update.
+
+        if (
+            {'assessment_date', 'partner_id'} & set(vals)
+            and 'next_evaluation_date' not in vals
+        ):
             for record in self:
-                record.next_evaluation_date = record._get_next_evaluation_date()
+                super(PaoQaAssessment, record).write({
+                    'next_evaluation_date':
+                        record._get_next_evaluation_date(),
+                })
 
-        if {'partner_id', 'state', 'assessment_date'} & set(vals):
-            (old_partners | self.mapped('partner_id'))._qa_recompute_next_date()
+        # Recalculate both the old and new auditor contacts.
+        if {
+            'partner_id',
+            'state',
+            'assessment_date',
+        } & set(vals):
+            (old_partners | new_partners)._qa_recompute_next_date()
 
         return result
+
+    # ---------------------------------------------------------
+    # Unlink
+    # ---------------------------------------------------------
 
     def unlink(self):
         partners = self.mapped('partner_id')
+
         result = super().unlink()
+
         partners._qa_recompute_next_date()
+
         return result
+
+    # ---------------------------------------------------------
+    # Notifications
+    # ---------------------------------------------------------
 
     def _subscribe_relevant_users(self):
         for rec in self:
-            users = rec.responsible_id | rec.partner_id.qa_follower_user_ids
+            users = (
+                rec.responsible_id
+                | rec.partner_id.qa_follower_user_ids
+            )
+
             partner_ids = users.mapped('partner_id').ids
+
             if partner_ids:
-                rec.message_subscribe(partner_ids=partner_ids)
+                rec.message_subscribe(
+                    partner_ids=partner_ids
+                )
+
+    # ---------------------------------------------------------
+    # Automatic assessment generation
+    # ---------------------------------------------------------
 
     @api.model
     def _cron_generate_due_assessments(self):
-
         today = fields.Date.context_today(self)
 
         partners = self.env['res.partner'].search([
             ('ado_is_auditor', '=', True),
+            ('qa_next_assessment_date', '!=', False),
         ])
 
         for partner in partners:
 
+            # Keep the existing requirement that an auditor must
+            # have at least one completed assessment.
             last_assessment = self.search([
                 ('partner_id', '=', partner.id),
                 ('state', '=', 'completed'),
@@ -292,20 +448,22 @@ class PaoQaAssessment(models.Model):
             if not last_assessment:
                 continue
 
-            # Manual date has priority over calculated date.
-            next_date = (
-                partner.qa_next_assessment_manual_date
-                or last_assessment.next_evaluation_date
-            )
+            # The contact is now the single source of truth
+            # for the next assessment date.
+            next_date = partner.qa_next_assessment_date
 
             if not next_date:
                 continue
 
-            creation_date = next_date - relativedelta(months=3)
+            # Generate the assessment three months before its target date.
+            creation_date = (
+                next_date - relativedelta(months=3)
+            )
 
             if creation_date > today:
                 continue
 
+            # Do not generate another assessment while one is outstanding.
             outstanding = self.search_count([
                 ('partner_id', '=', partner.id),
                 ('state', 'in', [
@@ -321,7 +479,9 @@ class PaoQaAssessment(models.Model):
             rec = self.create({
                 'partner_id': partner.id,
                 'state': 'not_scheduled',
-                'responsible_id': partner.qa_responsible_id.id or False,
+                'responsible_id': (
+                    partner.qa_responsible_id.id or False
+                ),
                 'source': 'cron',
             })
 
@@ -335,7 +495,7 @@ class PaoQaAssessment(models.Model):
                     'mail.mail_activity_data_todo',
                     user_id=user.id,
                     summary=_('New QA assessment due'),
-                    note=_('QA assessment target date: %s') % next_date
+                    note=_('QA assessment target date: %s') % next_date,
                 )
 
             rec.message_post(
@@ -344,7 +504,11 @@ class PaoQaAssessment(models.Model):
                     'Next evaluation date: %s'
                 ) % next_date
             )
-            
+
+    # ---------------------------------------------------------
+    # Kanban state order
+    # ---------------------------------------------------------
+
     @api.model
     def _group_expand_states(self, states, domain, order):
         return [

@@ -29,7 +29,7 @@
                             <field name="qa_follower_user_ids" widget="many2many_tags"/>
                         </group>
                     </group>
-                    <field name="qa_assessment_ids" readonly="1">
+                    <field name="qa_assessment_ids" readonly="1" context="{'from_qa_history': True}">
                         <tree>
                             <field name="assessment_date"/>
                             <field name="next_evaluation_date"/>
