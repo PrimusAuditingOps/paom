@@ -4,11 +4,11 @@
         <field name="model">pao.qa.assessments</field>
         <field name="arch" type="xml">
             <tree decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'">
-                <field name="partner_id"/>
-                <field name="assessment_date"/>
-                <field name="first_name" optional="hide"/>
-                <field name="last_name" optional="hide"/>
+                <field name="first_name" optional="show"/>
+                <field name="last_name" optional="show"/>
+                <field name="partner_id" optional="hide"/>
                 <field name="email" optional="hide"/>
+                <field name="assessment_date"/>
                 <field name="country_id" optional="show"/>
                 <field name="assessment_type"/>
                 <field name="assessment_scope"/>

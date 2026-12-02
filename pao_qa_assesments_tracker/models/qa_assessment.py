@@ -80,11 +80,20 @@ class PaoQaAssessment(models.Model):
         for rec in self:
             rec.current_indicator = 'current'
             
-    @api.depends('partner_id', 'assessment_date')
+    @api.depends('partner_id','partner_id.name','first_name','last_name','assessment_date',
+    )
     def _compute_name(self):
         for rec in self:
+            auditor_name = (
+                rec.partner_id.display_name
+                if rec.partner_id
+                else ' '.join(
+                    filter(None, [rec.first_name, rec.last_name])
+                )
+            )
+
             rec.name = '%s - %s' % (
-                rec.partner_id.display_name or _('QA Assessment'),
+                auditor_name or _('QA Assessment'),
                 rec.assessment_date or _('Unscheduled')
             )
 
@@ -159,12 +168,7 @@ class PaoQaAssessment(models.Model):
 
             rec.qa_history_ids = history
     
-    @api.constrains(
-        'partner_id',
-        'first_name',
-        'last_name',
-        'email',
-        'country_id',
+    @api.constrains('partner_id','first_name','last_name','email','country_id',
     )
     def _check_auditor_and_contact_info(self):
         for rec in self:
