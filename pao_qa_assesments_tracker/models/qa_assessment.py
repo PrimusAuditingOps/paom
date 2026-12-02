@@ -159,11 +159,40 @@ class PaoQaAssessment(models.Model):
 
             rec.qa_history_ids = history
     
-    @api.constrains('partner_id')
-    def _check_auditor(self):
+    @api.constrains(
+        'partner_id',
+        'first_name',
+        'last_name',
+        'email',
+        'country_id',
+    )
+    def _check_auditor_and_contact_info(self):
         for rec in self:
-            if not rec.partner_id.ado_is_auditor:
-                raise ValidationError(_('Only contacts marked as auditors can have QA assessments.'))
+            if rec.partner_id:
+                if not rec.partner_id.ado_is_auditor:
+                    raise ValidationError(
+                        _('Only contacts marked as auditors can have QA assessments.')
+                    )
+            else:
+                missing_fields = []
+
+                if not rec.first_name:
+                    missing_fields.append(_('First Name'))
+
+                if not rec.last_name:
+                    missing_fields.append(_('Last Name'))
+
+                if not rec.email:
+                    missing_fields.append(_('Email'))
+
+                if not rec.country_id:
+                    missing_fields.append(_('Country'))
+
+                if missing_fields:
+                    raise ValidationError(
+                        _('When no Auditor contact is selected, the following '
+                        'fields are required: %s') % ', '.join(missing_fields)
+                    )
 
     @api.constrains('state', 'assessment_date')
     def _check_completion_date(self):
