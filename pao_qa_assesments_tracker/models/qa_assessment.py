@@ -230,12 +230,16 @@ class PaoQaAssessment(models.Model):
         return records
 
     def write(self, vals):
-        if any(rec.state == 'completed' for rec in self):
-            raise ValidationError(
-                _('Completed assessments cannot be modified.')
-            )
+        for rec in self:
+            if rec.state == 'completed':
+                if set(vals.keys()) != {'state'} or vals.get('state') == 'completed':
+                    raise ValidationError(
+                        _('Completed assessments cannot be modified. '
+                        'Revert the status first.')
+                    )
 
         old_partners = self.mapped('partner_id')
+
         result = super().write(vals)
 
         if {'partner_id', 'responsible_id'} & set(vals):
@@ -246,14 +250,9 @@ class PaoQaAssessment(models.Model):
                 if partner.qa_next_assessment_manual_date:
                     partner.qa_next_assessment_manual_date = False
 
-        if (
-            'assessment_date' in vals
-            and 'next_evaluation_date' not in vals
-        ):
+        if 'assessment_date' in vals and 'next_evaluation_date' not in vals:
             for record in self:
-                record.next_evaluation_date = (
-                    record._get_next_evaluation_date()
-                )
+                record.next_evaluation_date = record._get_next_evaluation_date()
 
         if {'partner_id', 'state', 'assessment_date'} & set(vals):
             (old_partners | self.mapped('partner_id'))._qa_recompute_next_date()

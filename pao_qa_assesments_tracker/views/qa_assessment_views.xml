@@ -26,7 +26,7 @@
         <field name="arch" type="xml">
             <form string="QA Assessment">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}" readonly="context.get('from_qa_history', False)"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -63,7 +63,7 @@
                         </page>
                         <page string="Assessment History">
                             <field name="partner_id" invisible="1"/>
-                            <field name="qa_history_ids" readonly="1">
+                            <field name="qa_history_ids" readonly="1" context="{'from_qa_history': True}">
                                 <tree decoration-info="id == parent.id">
                                     <field name="id" column_invisible="True"/>
                                     <field name="assessment_date"/>
@@ -100,7 +100,8 @@
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
                             <strong>
-                                <field name="first_name"/> <field name="last_name"/>
+                                <field name="first_name"/>
+                                <field name="last_name"/>
                             </strong>
 
                             <div>
