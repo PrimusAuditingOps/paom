@@ -9,7 +9,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//filter[@name='app']" position="after">
                     <filter name="pao_app" string="PAO Modules"
-                    	domain="[('shortdesc', 'ilike', 'PAO')]"/>
+                    	domain="['|', ('shortdesc', 'ilike', 'PAO'), ('name', 'ilike', 'pao')]"/>
                     
                </xpath>
             </field>
