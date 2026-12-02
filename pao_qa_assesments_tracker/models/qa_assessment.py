@@ -12,19 +12,18 @@ class PaoQaAssessment(models.Model):
 
     name = fields.Char(compute='_compute_name', store=True)
     partner_id = fields.Many2one(
-        'res.partner', 
-        string='Auditor', 
-        required=True, 
-        ondelete='restrict', 
-        index=True, 
-        tracking=True, 
+        'res.partner',
+        string='Auditor',
+        ondelete='restrict',
+        index=True,
+        tracking=True,
         domain=[('ado_is_auditor', '=', True)]
     )
     qa_history_ids = fields.One2many(related='partner_id.qa_assessment_ids', string='Assessment History', readonly=True)
-    first_name = fields.Char(string='First Name', compute='_compute_contact', store=True)
-    last_name = fields.Char(string='Last Name', compute='_compute_contact', store=True)
-    email = fields.Char(compute='_compute_contact', store=True)
-    country_id = fields.Many2one('res.country', compute='_compute_contact', store=True)
+    first_name = fields.Char(string='First Name')
+    last_name = fields.Char(string='Last Name')
+    email = fields.Char(string='Email')
+    country_id = fields.Many2one('res.country', string='Country')
     assessment_type = fields.Selection([
         ('initial', 'Initial'), ('witness', 'Witness'),
         ('other', 'Other')], string='Assessment Type', tracking=True)
@@ -98,14 +97,32 @@ class PaoQaAssessment(models.Model):
 
         return self.assessment_date + relativedelta(years=interval)
     
-    @api.depends('partner_id', 'partner_id.name', 'partner_id.email', 'partner_id.country_id')
-    def _compute_contact(self):
-        for rec in self:
-            partner = rec.partner_id
-            rec.first_name = partner._fields.get('first_name') and partner.first_name or (partner.name or '').split(' ')[0]
-            rec.last_name = partner._fields.get('last_name') and partner.last_name or ' '.join((partner.name or '').split(' ')[1:])
-            rec.email = partner.email
-            rec.country_id = partner.country_id
+    def _split_partner_name(self, name):
+        words = (name or '').split()
+
+        if not words:
+            return False, False
+
+        if len(words) == 1:
+            return words[0], False
+
+        if len(words) % 2 == 0:
+            middle = len(words) // 2
+            return words[0], words[middle]
+
+        return words[0], words[1]
+    
+    @api.onchange('partner_id')
+    def _onchange_partner_id(self):
+        if self.partner_id:
+            first_name, last_name = self._split_partner_name(
+                self.partner_id.name
+            )
+
+            self.first_name = first_name
+            self.last_name = last_name
+            self.email = self.partner_id.email
+            self.country_id = self.partner_id.country_id
 
     @api.constrains('partner_id')
     def _check_auditor(self):
