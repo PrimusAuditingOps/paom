@@ -64,17 +64,17 @@
                         </page>
                         <page string="Assessment History">
                             <field name="partner_id" invisible="1"/>
-                            <field name="qa_history_ids"
-                                readonly="1"
-                                context="{'current_assessment_id': id}">
-                                <tree>
+                            <field name="qa_history_ids" readonly="1">
+                                <tree decoration-success="id == parent.id">
                                     <field name="id" column_invisible="True"/>
+
                                     <field name="assessment_date"/>
                                     <field name="next_evaluation_date"/>
                                     <field name="assessment_type"/>
                                     <field name="assessment_scope"/>
                                     <field name="state"/>
-                                    <field name="current_indicator"/>
+
+                                    <field name="current_indicator" string="" widget="badge" decoration-success="id == parent.id" invisible="id != parent.id"/>
                                 </tree>
                             </field>
                         </page>
