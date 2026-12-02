@@ -57,7 +57,7 @@ class PaoQaAssessment(models.Model):
     state = fields.Selection([
         ('not_scheduled', 'Not Scheduled'), ('scheduled', 'Scheduled'),
         ('pending_report', 'Pending Report'), ('completed', 'Completed')], 
-        default='not_scheduled', required=True, tracking=True, index=True)
+        default='not_scheduled', required=True, tracking=True, index=True, group_expand='_group_expand_states',)
     assessment_date = fields.Date(string='Date', tracking=True, help='Actual completion date; required to mark completed.')
     next_evaluation_date = fields.Date(
         string="Next Evaluation Date",
@@ -345,3 +345,13 @@ class PaoQaAssessment(models.Model):
                     'Next evaluation date: %s'
                 ) % next_date
             )
+            
+    @api.model
+    def _group_expand_states(self, states, domain, order):
+        return [
+            'not_scheduled',
+            'scheduled',
+            'in_progress',
+            'completed',
+            'cancelled',
+        ]
