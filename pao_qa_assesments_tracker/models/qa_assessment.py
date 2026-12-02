@@ -19,7 +19,11 @@ class PaoQaAssessment(models.Model):
         tracking=True,
         domain=[('ado_is_auditor', '=', True)]
     )
-    qa_history_ids = fields.One2many(related='partner_id.qa_assessment_ids', string='Assessment History', readonly=True)
+    qa_history_ids = fields.Many2many(
+        'pao.qa.assessments',
+        string='Assessment History',
+        compute='_compute_qa_history_ids',
+    )
     first_name = fields.Char(string='First Name')
     last_name = fields.Char(string='Last Name')
     email = fields.Char(string='Email')
@@ -124,6 +128,37 @@ class PaoQaAssessment(models.Model):
             self.email = self.partner_id.email
             self.country_id = self.partner_id.country_id
 
+    @api.depends('partner_id', 'email')
+    def _compute_qa_history_ids(self):
+        Assessment = self.env['pao.qa.assessments']
+
+        for rec in self:
+            if rec.partner_id:
+                domain = [
+                    ('partner_id', '=', rec.partner_id.id),
+                ]
+
+                history = Assessment.search(
+                    domain,
+                    order='assessment_date desc, id desc'
+                )
+
+            elif rec.email and rec.email.strip():
+                domain = [
+                    ('partner_id', '=', False),
+                    ('email', '=ilike', rec.email.strip()),
+                ]
+
+                history = Assessment.search(
+                    domain,
+                    order='assessment_date desc, id desc'
+                )
+
+            else:
+                history = rec if rec.id else Assessment
+
+            rec.qa_history_ids = history
+    
     @api.constrains('partner_id')
     def _check_auditor(self):
         for rec in self:
