@@ -5,6 +5,7 @@
         <field name="arch" type="xml">
             <tree decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'">
                 <field name="partner_id"/>
+                <field name="assessment_date"/>
                 <field name="first_name" optional="hide"/>
                 <field name="last_name" optional="hide"/>
                 <field name="email" optional="hide"/>
@@ -12,11 +13,9 @@
                 <field name="assessment_type"/>
                 <field name="assessment_scope"/>
                 <field name="priority"/>
-                <field name="state"/>
-                <field name="next_evaluation_date"/>
-                <field name="assessment_date"/>
                 <field name="assessor_id"/>
                 <field name="responsible_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'"/>
                 <field name="notes" optional="hide"/>
             </tree>
         </field>
@@ -67,13 +66,11 @@
                             <field name="qa_history_ids" readonly="1">
                                 <tree decoration-info="id == parent.id">
                                     <field name="id" column_invisible="True"/>
-
                                     <field name="assessment_date"/>
-                                    <field name="next_evaluation_date"/>
                                     <field name="assessment_type"/>
                                     <field name="assessment_scope"/>
+                                    <field name="assesor_id"/>
                                     <field name="state"/>
-
                                     <field name="current_indicator" string="" widget="badge" decoration-info="id == parent.id" invisible="id != parent.id"/>
                                 </tree>
                             </field>
