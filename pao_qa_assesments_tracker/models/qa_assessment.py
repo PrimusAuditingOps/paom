@@ -68,28 +68,24 @@ class PaoQaAssessment(models.Model):
 
 
     current_indicator = fields.Char(
-    string="",
-    compute="_compute_current_indicator",
-)
+        string="Current Indicator",
+        compute="_compute_current_indicator",
+    )
 
     @api.depends_context('current_assessment_id')
     def _compute_current_indicator(self):
         current_id = self.env.context.get('current_assessment_id')
 
         for rec in self:
-            rec.current_indicator = (
-                'Current'
-                if current_id and rec.id == int(current_id)
-                else False
-            )
+            rec.current_indicator = str(current_id or 'NO CONTEXT')
 
-    @api.depends('partner_id', 'assessment_date')
-    def _compute_name(self):
-        for rec in self:
-            rec.name = '%s - %s' % (
-                rec.partner_id.display_name or _('QA Assessment'),
-                rec.assessment_date or _('Unscheduled')
-            )
+        @api.depends('partner_id', 'assessment_date')
+        def _compute_name(self):
+            for rec in self:
+                rec.name = '%s - %s' % (
+                    rec.partner_id.display_name or _('QA Assessment'),
+                    rec.assessment_date or _('Unscheduled')
+                )
 
     def _get_next_evaluation_date(self):
         self.ensure_one()
