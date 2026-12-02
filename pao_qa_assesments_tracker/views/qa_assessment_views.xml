@@ -69,7 +69,7 @@
                                     <field name="assessment_date"/>
                                     <field name="assessment_type"/>
                                     <field name="assessment_scope"/>
-                                    <field name="assesor_id"/>
+                                    <field name="assessor_id"/>
                                     <field name="state"/>
                                     <field name="current_indicator" string="" widget="badge" decoration-info="id == parent.id" invisible="id != parent.id"/>
                                 </tree>
