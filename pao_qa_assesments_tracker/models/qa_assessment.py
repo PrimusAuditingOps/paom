@@ -44,9 +44,16 @@ class PaoQaAssessment(models.Model):
         string='Assessment Scope', 
         tracking=True
 )
-    priority = fields.Selection([
-        ('critical', 'Critical')], ('high', 'High'), ('medium', 'Medium'), ('low', 'Low'),
-        default='low', tracking=True)
+    priority = fields.Selection(
+    selection=[
+        ('critical', 'Critical'),
+        ('high', 'High'),
+        ('medium', 'Medium'),
+        ('low', 'Low'),
+    ],
+    default='low',
+    tracking=True,
+)
     state = fields.Selection([
         ('not_scheduled', 'Not Scheduled'), ('scheduled', 'Scheduled'),
         ('pending_report', 'Pending Report'), ('completed', 'Completed')], 
