@@ -39,7 +39,10 @@ class HrEmployee(models.Model):
         return pytz.timezone(self.tz or self.resource_calendar_id.tz or "UTC")
 
     def _attendance_to_local(self, utc_dt):
-        return pytz.utc.localize(utc_dt).astimezone(self._attendance_tz()).replace(tzinfo=None)
+        """Naive local datetime truncated to the minute, so that the limit minute
+        counts in full (with a 13:05 limit, 13:05:59 is still allowed)."""
+        local = pytz.utc.localize(utc_dt).astimezone(self._attendance_tz())
+        return local.replace(tzinfo=None, second=0, microsecond=0)
 
     def _get_attendance_schedule_periods(self, calendar, day):
         """Working periods (Morning/Afternoon, never Break) of ``day`` as a sorted
@@ -104,7 +107,10 @@ class HrEmployee(models.Model):
             )
         before = timedelta(minutes=calendar.attendance_checkin_tolerance)
         late = timedelta(minutes=calendar.attendance_late_tolerance)
-        windows = [(start - before, start + late) for start, _end in periods]
+        # A late tolerance of 0 disables the limit: late check-ins until the period ends.
+        windows = [
+            (start - before, min(start + late, end) if late else end) for start, end in periods
+        ]
         if not any(start <= local <= end for start, end in windows):
             return _(
                 "A check-in at %(time)s is not allowed. Allowed check-in times on %(date)s: "
@@ -124,7 +130,7 @@ class HrEmployee(models.Model):
             if exclude_attendance_id:
                 domain.append(("id", "!=", exclude_attendance_id))
             last = self.env["hr.attendance"].sudo().search(domain, order="check_out desc", limit=1)
-            if last and check_in < last.check_out + min_break:
+            if last and local < employee._attendance_to_local(last.check_out) + min_break:
                 return _(
                     "At least %(minutes)s minutes must pass between the last check-out "
                     "(%(last)s) and the next check-in. Check-in is allowed from %(allowed)s.",

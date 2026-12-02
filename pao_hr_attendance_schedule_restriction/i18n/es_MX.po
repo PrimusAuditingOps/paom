@@ -186,11 +186,13 @@ msgstr "Tolerancia de retardo en la entrada (minutos)"
 #: model:ir.model.fields,help:pao_hr_attendance_schedule_restriction.field_resource_calendar__attendance_late_tolerance
 msgid ""
 "How many minutes after the start of each period (Morning/Afternoon) the "
-"employee may still check in. After that, the check-in is blocked."
+"employee may still check in. After that, the check-in is blocked. Set 0 to "
+"disable this limit: late check-ins are then allowed until the period ends."
 msgstr ""
 "Cuántos minutos después del inicio de cada periodo (Mañana/Tarde) puede el "
 "empleado todavía registrar su entrada. Después de ese tiempo, la entrada se "
-"bloquea."
+"bloquea. Con 0 este límite no aplica: se puede registrar la entrada con "
+"retardo hasta que termine el periodo."
 
 #. module: pao_hr_attendance_schedule_restriction
 #: model:ir.model.fields,field_description:pao_hr_attendance_schedule_restriction.field_resource_calendar__attendance_checkout_tolerance

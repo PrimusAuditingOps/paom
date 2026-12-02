@@ -24,7 +24,8 @@ class ResourceCalendar(models.Model):
         string="Late Check-in Tolerance (minutes)",
         default=10,
         help="How many minutes after the start of each period (Morning/Afternoon) the employee "
-             "may still check in. After that, the check-in is blocked.",
+             "may still check in. After that, the check-in is blocked. Set 0 to disable this "
+             "limit: late check-ins are then allowed until the period ends.",
     )
     attendance_checkout_tolerance = fields.Integer(
         string="Minutes Allowed After Check-out",

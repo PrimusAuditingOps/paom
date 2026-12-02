@@ -10,7 +10,7 @@ Restringe el registro de entrada y salida de **Asistencias** al horario laboral 
 |---|---|---|
 | Restringir entradas/salidas al horario | Activo | Apaga la restricción solo para esa jornada |
 | Minutos permitidos antes de la entrada | 10 | Entrada desde 07:50 |
-| Tolerancia de retardo en la entrada (minutos) | 10 | Entrada hasta 08:10 |
+| Tolerancia de retardo en la entrada (minutos) | 10 | Entrada hasta 08:10. Con **0** no aplica el límite: entrada hasta 13:00 |
 | Minutos permitidos después de la salida | 5 | Salida hasta 13:05 |
 | Tiempo mínimo entre salida y entrada (minutos) | 60 | Si salió 13:05, entra a partir de 14:05 |
 
@@ -18,9 +18,10 @@ Las tolerancias aplican igual a los periodos Mañana y Tarde. Las líneas de Des
 
 ## Reglas de horario
 
-- **Entrada**: solo dentro de la ventana *inicio − minutos antes* a *inicio + tolerancia de retardo* (07:50–08:10). A las 08:11 ya no se permite.
+- **Entrada**: solo dentro de la ventana *inicio − minutos antes* a *inicio + tolerancia de retardo* (07:50–08:10). A las 08:11 ya no se permite. Si la tolerancia de retardo es 0, se permite hasta el fin del periodo (13:00).
 - **Salida**: en cualquier momento hasta el *fin del periodo de la entrada + minutos después* (13:05). La salida anticipada está permitida.
 - **Comida**: una entrada debe ser al menos *tiempo mínimo* después de la última salida del empleado.
+- Las horas se comparan por minuto: con límite 13:05, todavía se permite a las 13:05:59.
 - Se bloquea en días sin periodos en la jornada (ej. sábado) y para empleados sin jornada.
 - Respeta jornadas de 2 semanas, líneas con fecha de inicio/fin y líneas por recurso. La hora se evalúa en la zona horaria del empleado (o la de la jornada).
 
