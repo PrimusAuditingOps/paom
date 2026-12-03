@@ -478,10 +478,24 @@ class PaoQaAssessment(models.Model):
 
             rec = self.create({
                 'partner_id': partner.id,
-                'state': 'not_scheduled',
+
+                # Auditor information
+                'first_name': last_assessment.first_name,
+                'last_name': last_assessment.last_name,
+                'email': last_assessment.email,
+                'country_id': last_assessment.country_id.id or False,
+
+                # Assessment configuration
+                'assessment_type': last_assessment.assessment_type,
+                'assessment_scope': last_assessment.assessment_scope,
+                'priority': last_assessment.priority,
+                'assessor_id': last_assessment.assessor_id.id or False,
+
+                # Assignment and status
                 'responsible_id': (
                     partner.qa_responsible_id.id or False
                 ),
+                'state': 'not_scheduled',
                 'source': 'cron',
             })
 
