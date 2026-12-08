@@ -111,13 +111,25 @@ class PaoQaImportWizard(models.TransientModel):
 
     @api.model
     def _is_empty(self, value):
-        if value is None:
+        if value is None or value is False:
             return True
 
         if isinstance(value, str):
             return not value.strip()
 
         return False
+
+    @api.model
+    def _has_identity_data(self, values):
+        """A worksheet row is a QA record only if it has identity data.
+
+        Status, formatting, notes, formulas returning blanks, or other
+        residual cells alone must not create preview records.
+        """
+        return any(
+            not self._is_empty(values.get(field_name))
+            for field_name in ('first_name', 'last_name', 'email')
+        )
 
     # ---------------------------------------------------------
     # EXCEL STRUCTURE
@@ -337,11 +349,18 @@ class PaoQaImportWizard(models.TransientModel):
                 assessment_model._split_partner_name(partner.name)
             )
 
+            excel_first = (
+                str(first_name or '').strip().split() or ['']
+            )[0]
+            excel_last = (
+                str(last_name or '').strip().split() or ['']
+            )[0]
+
             if (
                 self._normalize_text(partner_first)
-                == self._normalize_text(first_name)
+                == self._normalize_text(excel_first)
                 and self._normalize_text(partner_last)
-                == self._normalize_text(last_name)
+                == self._normalize_text(excel_last)
             ):
                 matches |= partner
 
@@ -447,12 +466,11 @@ class PaoQaImportWizard(models.TransientModel):
                     header_map,
                 )
 
-                # Ignore completely empty rows, including rows
-                # that only have Excel formatting.
-                if all(
-                    self._is_empty(value)
-                    for value in values.values()
-                ):
+                # Ignore rows without auditor identity data. This is
+                # intentionally stricter than checking every mapped cell:
+                # residual status/notes/formula values must not create
+                # thousands of false Not Scheduled records.
+                if not self._has_identity_data(values):
                     continue
 
                 first_name = (
@@ -920,15 +938,18 @@ class PaoQaImportWizardLine(models.TransientModel):
             if not (line.email or '').strip():
                 errors.append(_('Email is required.'))
 
-            if not line.partner_id:
-                if not line.country_id:
-                    errors.append(_(
-                        'Country is required when no auditor contact is selected.'
-                    ))
-
-            elif not line.partner_id.ado_is_auditor:
+            if line.partner_id and not line.partner_id.ado_is_auditor:
                 errors.append(_(
                     'The selected contact is not marked as an auditor.'
+                ))
+
+            if not (
+                line.country_id
+                or (line.partner_id and line.partner_id.country_id)
+            ):
+                errors.append(_(
+                    'Country is required. Select a country or an auditor '
+                    'contact that has a country assigned.'
                 ))
 
             if not line.assessment_type_id:
@@ -1002,22 +1023,3 @@ class PaoQaImportWizardLine(models.TransientModel):
         for line in self:
             if line.state:
                 line.status_error = False
-
-    # ---------------------------------------------------------
-    # Open line detail
-    # ---------------------------------------------------------
-
-    def action_open_line(self):
-        self.ensure_one()
-
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Review Import Row'),
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_mode': 'form',
-            'view_id': self.env.ref(
-                'pao_qa_assesments_tracker.view_qa_import_wizard_line_form'
-            ).id,
-            'target': 'new',
-        }

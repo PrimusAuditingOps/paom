@@ -170,6 +170,17 @@ class PaoQaAssessment(models.Model):
     # ---------------------------------------------------------
 
     def _split_partner_name(self, name):
+        """Return the first given name and the first surname.
+
+        Expected contact-name formats:
+        - First Last -> First / Last
+        - First Middle Last -> First / Last
+        - First Middle Surname SecondSurname -> First / Surname
+
+        With an unstructured full name, the importer follows the agreed
+        convention that the third token is the first surname whenever
+        three or more tokens are present.
+        """
         words = (name or '').split()
 
         if not words:
@@ -178,11 +189,10 @@ class PaoQaAssessment(models.Model):
         if len(words) == 1:
             return words[0], False
 
-        if len(words) % 2 == 0:
-            middle = len(words) // 2
-            return words[0], words[middle]
+        if len(words) == 2:
+            return words[0], words[1]
 
-        return words[0], words[1]
+        return words[0], words[2]
 
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
