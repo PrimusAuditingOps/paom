@@ -2,7 +2,7 @@
     'name': 'QA Assesments',
     'version': '17.0.1.0.0',
     'author': 'Manuel Uzueta Gil',
-    'summary': 'PGFS auditor QA assessment scheduling and history',
+    'summary': 'QA assessment scheduling and history',
     'category': 'Services',
     'license': 'LGPL-3',
     'depends': ['base', 'contacts', 'mail', 'purchase', 'auditordaysoff'],

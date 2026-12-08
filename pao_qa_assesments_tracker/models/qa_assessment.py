@@ -378,7 +378,7 @@ class PaoQaAssessment(models.Model):
         # Bypass the custom write protection for this internal update.
 
         if (
-            {'assessment_date', 'partner_id'} & set(vals)
+            {'assessment_date', 'partner_id', 'state'} & set(vals)
             and 'next_evaluation_date' not in vals
         ):
             for record in self:
