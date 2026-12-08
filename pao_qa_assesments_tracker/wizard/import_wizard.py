@@ -49,22 +49,16 @@ class PaoQaImportWizard(models.TransientModel):
         string='Import Preview',
     )
 
-    analyzed = fields.Boolean(
-        default=False,
-    )
+    analyzed = fields.Boolean(default=False)
 
-    total_rows = fields.Integer(
-        compute='_compute_totals',
-    )
-    importable_rows = fields.Integer(
-        compute='_compute_totals',
-    )
-    skipped_rows = fields.Integer(
-        compute='_compute_totals',
-    )
-    error_rows = fields.Integer(
-        compute='_compute_totals',
-    )
+    total_rows = fields.Integer(compute='_compute_totals')
+    importable_rows = fields.Integer(compute='_compute_totals')
+    skipped_rows = fields.Integer(compute='_compute_totals')
+    error_rows = fields.Integer(compute='_compute_totals')
+
+    # ---------------------------------------------------------
+    # COMPUTED FIELDS
+    # ---------------------------------------------------------
 
     @api.depends_context('uid')
     def _compute_allowed_company_ids(self):
@@ -72,58 +66,65 @@ class PaoQaImportWizard(models.TransientModel):
         for wizard in self:
             wizard.allowed_company_ids = allowed
 
-    @api.depends('line_ids', 'line_ids.skipped', 'line_ids.error_message')
+    @api.depends(
+        'line_ids',
+        'line_ids.skipped',
+        'line_ids.error_message',
+    )
     def _compute_totals(self):
         for wizard in self:
             lines = wizard.line_ids
+
             wizard.total_rows = len(lines)
-            wizard.skipped_rows = len(lines.filtered('skipped'))
+            wizard.skipped_rows = len(
+                lines.filtered(lambda line: line.skipped)
+            )
             wizard.error_rows = len(
-                lines.filtered(lambda line: not line.skipped and line.error_message)
+                lines.filtered(
+                    lambda line: not line.skipped and line.error_message
+                )
             )
             wizard.importable_rows = len(
-                lines.filtered(lambda line: not line.skipped and not line.error_message)
+                lines.filtered(
+                    lambda line: not line.skipped and not line.error_message
+                )
             )
 
     # ---------------------------------------------------------
-    # Normalization helpers
+    # NORMALIZATION
     # ---------------------------------------------------------
 
     @api.model
     def _normalize_text(self, value):
-        """Normalize text for headers and catalog matching."""
         if value is None:
             return ''
 
         value = str(value).strip().casefold()
+
         value = unicodedata.normalize('NFKD', value)
         value = ''.join(
             char for char in value
             if not unicodedata.combining(char)
         )
-        value = re.sub(r'[^a-z0-9]', '', value)
-        return value
 
-    @api.model
-    def _normalize_header(self, value):
-        return self._normalize_text(value)
+        return re.sub(r'[^a-z0-9]', '', value)
 
     @api.model
     def _is_empty(self, value):
-        return value is None or (
-            isinstance(value, str) and not value.strip()
-        )
+        if value is None:
+            return True
+
+        if isinstance(value, str):
+            return not value.strip()
+
+        return False
 
     # ---------------------------------------------------------
-    # Excel helpers
+    # EXCEL STRUCTURE
     # ---------------------------------------------------------
 
     @api.model
     def _find_header_row(self, worksheet):
-        """
-        Find the first row containing all required headers.
-        The order of columns does not matter.
-        """
         required_headers = {
             'firstname',
             'lastname',
@@ -136,13 +137,14 @@ class PaoQaImportWizard(models.TransientModel):
             'date',
         }
 
-        for row_number, row in enumerate(
-            worksheet.iter_rows(min_row=1, max_row=min(10, worksheet.max_row)),
-            start=1,
+        # Search the first ten rows for the header.
+        for row_number in range(
+            1,
+            min(10, worksheet.max_row) + 1,
         ):
             headers = {
-                self._normalize_header(cell.value)
-                for cell in row
+                self._normalize_text(cell.value)
+                for cell in worksheet[row_number]
                 if not self._is_empty(cell.value)
             }
 
@@ -153,33 +155,55 @@ class PaoQaImportWizard(models.TransientModel):
 
     @api.model
     def _get_header_map(self, worksheet, header_row):
-        """
-        Return normalized header -> column index.
-        """
         header_map = {}
 
-        for index, cell in enumerate(
+        for column_index, cell in enumerate(
             worksheet[header_row],
             start=1,
         ):
-            normalized = self._normalize_header(cell.value)
+            normalized = self._normalize_text(cell.value)
 
             if normalized:
-                header_map[normalized] = index
+                header_map[normalized] = column_index
 
         return header_map
 
     @api.model
-    def _get_cell_value(self, worksheet, row_number, header_map, header):
-        column = header_map.get(self._normalize_header(header))
+    def _read_row_values(self, row, header_map):
+        """
+        Read only the columns relevant to the importer.
+        The order of columns in Excel does not matter.
+        """
+        headers = {
+            'first_name': 'firstname',
+            'last_name': 'lastname',
+            'email': 'email',
+            'country': 'country',
+            'assessment_type': 'assessmenttype',
+            'assessment_scope': 'assessmentscope',
+            'priority': 'priority',
+            'status': 'status',
+            'date': 'date',
+            'assessor': 'assessor',
+            'notes': 'notes',
+            'ops_notes': 'opsnotes',
+        }
 
-        if not column:
-            return False
+        values = {}
 
-        return worksheet.cell(
-            row=row_number,
-            column=column,
-        ).value
+        for key, normalized_header in headers.items():
+            column_index = header_map.get(normalized_header)
+
+            if column_index:
+                values[key] = row[column_index - 1]
+            else:
+                values[key] = False
+
+        return values
+
+    # ---------------------------------------------------------
+    # DATE PARSING
+    # ---------------------------------------------------------
 
     @api.model
     def _parse_date(self, value, workbook_epoch):
@@ -195,10 +219,13 @@ class PaoQaImportWizard(models.TransientModel):
         if isinstance(value, (int, float)):
             try:
                 converted = from_excel(value, workbook_epoch)
+
                 if isinstance(converted, datetime):
                     return converted.date()
+
                 if isinstance(converted, date):
                     return converted
+
             except (TypeError, ValueError, OverflowError):
                 return False
 
@@ -215,14 +242,17 @@ class PaoQaImportWizard(models.TransientModel):
 
         for date_format in formats:
             try:
-                return datetime.strptime(value, date_format).date()
+                return datetime.strptime(
+                    value,
+                    date_format,
+                ).date()
             except ValueError:
                 continue
 
         return False
 
     # ---------------------------------------------------------
-    # Catalog and country matching
+    # CATALOGS
     # ---------------------------------------------------------
 
     @api.model
@@ -230,27 +260,25 @@ class PaoQaImportWizard(models.TransientModel):
         normalized_value = self._normalize_text(value)
 
         if not normalized_value:
-            return False, _('Catalog value is empty.')
+            return False
 
         records = self.env[model_name].search([])
 
         matches = records.filtered(
             lambda record:
                 self._normalize_text(record.name) == normalized_value
-                or self._normalize_text(record.internal_name) == normalized_value
+                or self._normalize_text(record.internal_name)
+                == normalized_value
         )
 
         if len(matches) == 1:
-            return matches, False
+            return matches
 
-        if not matches:
-            return False, _(
-                'The value "%s" does not exist in catalog %s.'
-            ) % (value, model_name)
+        return False
 
-        return False, _(
-            'The value "%s" has multiple matches in catalog %s.'
-        ) % (value, model_name)
+    # ---------------------------------------------------------
+    # COUNTRIES
+    # ---------------------------------------------------------
 
     @api.model
     def _find_country(self, value):
@@ -268,27 +296,38 @@ class PaoQaImportWizard(models.TransientModel):
         )
 
     # ---------------------------------------------------------
-    # Auditor matching
+    # AUDITOR MATCHING
     # ---------------------------------------------------------
 
     @api.model
     def _find_auditor_candidates(self, first_name, last_name, email):
         """
-        Match auditor contacts by exact email and by first/last name
-        derived with the assessment model's existing method.
+        Search auditor contacts across ALL companies.
+
+        Priority:
+        1. A unique match in the selected company.
+        2. A unique match across all companies if no selected-company
+           match exists.
+        3. Otherwise, require manual selection.
         """
+        Partner = self.env['res.partner'].sudo().with_context(
+            active_test=False,
+            allowed_company_ids=self.env['res.company'].sudo().search([]).ids,
+        )
+
         if not email:
-            return self.env['res.partner']
+            return Partner.browse(), Partner.browse()
 
         email_normalized = str(email).strip().casefold()
 
-        partners = self.env['res.partner'].search([
+        partners = Partner.search([
             ('ado_is_auditor', '=', True),
             ('email', 'ilike', email_normalized),
         ])
 
         assessment_model = self.env['pao.qa.assessments']
-        matches = self.env['res.partner']
+
+        matches = Partner.browse()
 
         for partner in partners:
             if (partner.email or '').strip().casefold() != email_normalized:
@@ -306,10 +345,15 @@ class PaoQaImportWizard(models.TransientModel):
             ):
                 matches |= partner
 
-        return matches
+        selected_company_matches = matches.filtered(
+            lambda partner:
+                partner.company_id.id == self.company_id.id
+        )
+
+        return matches, selected_company_matches
 
     # ---------------------------------------------------------
-    # Status matching
+    # STATUS
     # ---------------------------------------------------------
 
     @api.model
@@ -317,10 +361,10 @@ class PaoQaImportWizard(models.TransientModel):
         normalized = self._normalize_text(value)
 
         if not normalized:
-            return 'not_scheduled', False
+            return 'not_scheduled', False, False
 
         if normalized == 'movedto2026tab':
-            return False, 'skip'
+            return False, False, True
 
         mapping = {
             'notscheduled': 'not_scheduled',
@@ -332,14 +376,12 @@ class PaoQaImportWizard(models.TransientModel):
         state = mapping.get(normalized)
 
         if not state:
-            return False, _(
-                'Unrecognized status: "%s".'
-            ) % value
+            return 'not_scheduled', True, False
 
-        return state, False
+        return state, False, False
 
     # ---------------------------------------------------------
-    # Analyze workbook
+    # ANALYZE
     # ---------------------------------------------------------
 
     def action_analyze(self):
@@ -358,13 +400,16 @@ class PaoQaImportWizard(models.TransientModel):
 
         try:
             file_content = base64.b64decode(self.file)
+
             workbook = load_workbook(
                 io.BytesIO(file_content),
                 data_only=True,
                 read_only=False,
             )
+
         except Exception as error:
             _logger.exception('Unable to read QA import workbook')
+
             raise UserError(
                 _('The uploaded file could not be read as an Excel workbook.')
             ) from error
@@ -377,207 +422,194 @@ class PaoQaImportWizard(models.TransientModel):
         for worksheet in workbook.worksheets:
             header_row = self._find_header_row(worksheet)
 
-            # Ignore sheets that do not have the required structure.
+            # Ignore sheets without the required structure.
             if not header_row:
                 continue
 
             valid_sheets += 1
+
             header_map = self._get_header_map(
                 worksheet,
                 header_row,
             )
 
-            for row_number in range(header_row + 1, worksheet.max_row + 1):
-                values = {}
-
-                for header in (
-                    'First Name',
-                    'Last Name',
-                    'Email',
-                    'Country',
-                    'Assessment Type',
-                    'Assessment Scope',
-                    'Priority',
-                    'Status',
-                    'Date',
-                    'Assessor',
-                    'Notes',
-                    'Ops Notes',
-                ):
-                    values[header] = self._get_cell_value(
-                        worksheet,
-                        row_number,
-                        header_map,
-                        header,
-                    )
-
-                # Ignore completely empty rows.
-                if all(self._is_empty(value) for value in values.values()):
-                    continue
-
-                status, status_error = self._map_status(
-                    values['Status']
+            # Iterate through rows but create preview records only
+            # when at least one relevant cell contains actual data.
+            for row_number, row in enumerate(
+                worksheet.iter_rows(
+                    min_row=header_row + 1,
+                    values_only=True,
+                ),
+                start=header_row + 1,
+            ):
+                values = self._read_row_values(
+                    row,
+                    header_map,
                 )
 
-                # Moved to 2026 tab: ignore the complete row.
-                if status_error == 'skip':
+                # Ignore completely empty rows, including rows
+                # that only have Excel formatting.
+                if all(
+                    self._is_empty(value)
+                    for value in values.values()
+                ):
+                    continue
+
+                first_name = (
+                    str(values['first_name']).strip()
+                    if not self._is_empty(values['first_name'])
+                    else False
+                )
+
+                last_name = (
+                    str(values['last_name']).strip()
+                    if not self._is_empty(values['last_name'])
+                    else False
+                )
+
+                email = (
+                    str(values['email']).strip()
+                    if not self._is_empty(values['email'])
+                    else False
+                )
+
+                state, status_error, skipped = self._map_status(
+                    values['status']
+                )
+
+                # Ignore moved records completely.
+                if skipped:
                     line_values.append({
                         'wizard_id': self.id,
                         'sheet_name': worksheet.title,
                         'excel_row': row_number,
+                        'tracker_year': worksheet.title,
                         'skipped': True,
-                        'error_message': False,
-                        'warning_message': _(
-                            'Ignored because the row was marked '
-                            '"Moved to 2026 tab".'
-                        ),
                     })
                     continue
 
-                errors = []
-
-                first_name = (
-                    str(values['First Name']).strip()
-                    if not self._is_empty(values['First Name'])
-                    else False
-                )
-                last_name = (
-                    str(values['Last Name']).strip()
-                    if not self._is_empty(values['Last Name'])
-                    else False
-                )
-                email = (
-                    str(values['Email']).strip()
-                    if not self._is_empty(values['Email'])
-                    else False
-                )
-
-                if not first_name:
-                    errors.append(_('First Name is required.'))
-
-                if not last_name:
-                    errors.append(_('Last Name is required.'))
-
-                if not email:
-                    errors.append(_('Email is required.'))
-
-                if status_error:
-                    errors.append(status_error)
-
                 assessment_date = self._parse_date(
-                    values['Date'],
+                    values['date'],
                     workbook.epoch,
                 )
 
-                if (
-                    status == 'completed'
+                date_parse_error = (
+                    not self._is_empty(values['date'])
                     and not assessment_date
-                ):
-                    errors.append(_(
-                        'Completed assessments must have an assessment date.'
-                    ))
-
-                if (
-                    not self._is_empty(values['Date'])
-                    and not assessment_date
-                ):
-                    errors.append(_(
-                        'The date value could not be interpreted.'
-                    ))
-
-                assessment_type, type_error = (
-                    self._find_catalog_record(
-                        'pao.qa.assessment.type',
-                        values['Assessment Type'],
-                    )
                 )
 
-                assessment_scope, scope_error = (
-                    self._find_catalog_record(
-                        'pao.qa.assessment.scope',
-                        values['Assessment Scope'],
-                    )
+                country = self._find_country(
+                    values['country']
                 )
 
-                priority, priority_error = (
-                    self._find_catalog_record(
-                        'pao.qa.assessment.priority',
-                        values['Priority'],
-                    )
+                assessment_type = self._find_catalog_record(
+                    'pao.qa.assessment.type',
+                    values['assessment_type'],
                 )
 
-                for catalog_error in (
-                    type_error,
-                    scope_error,
-                    priority_error,
-                ):
-                    if catalog_error:
-                        errors.append(catalog_error)
+                assessment_scope = self._find_catalog_record(
+                    'pao.qa.assessment.scope',
+                    values['assessment_scope'],
+                )
 
-                
-                country = self._find_country(values['Country'])
+                priority = self._find_catalog_record(
+                    'pao.qa.assessment.priority',
+                    values['priority'],
+                )
 
-                candidates = self._find_auditor_candidates(
-                    first_name,
-                    last_name,
-                    email,
+                candidates, selected_company_candidates = (
+                    self._find_auditor_candidates(
+                        first_name,
+                        last_name,
+                        email,
+                    )
                 )
 
                 partner = False
-                warnings = []
 
-                if len(candidates) == 1:
+                if len(selected_company_candidates) == 1:
+                    partner = selected_company_candidates
+
+                elif (
+                    len(selected_company_candidates) == 0
+                    and len(candidates) == 1
+                ):
                     partner = candidates
-                elif len(candidates) > 1:
-                    warnings.append(_(
-                        'Multiple auditor contacts match this row. '
-                        'Select the correct contact before importing.'
-                    ))
-
-                if not country and not candidates:
-                    errors.append(_(
-                        'Country "%s" was not found. '
-                        'Use a valid ISO country code.'
-                    ) % (values['Country'] or ''))
 
                 line_values.append({
                     'wizard_id': self.id,
+
                     'sheet_name': worksheet.title,
-                    'tracker_year': worksheet.title,
                     'excel_row': row_number,
+                    'tracker_year': worksheet.title,
 
                     'first_name': first_name,
                     'last_name': last_name,
                     'email': email,
 
+                    'source_country': (
+                        str(values['country']).strip()
+                        if not self._is_empty(values['country'])
+                        else False
+                    ),
                     'country_id': country.id if country else False,
 
+                    'source_assessment_type': (
+                        str(values['assessment_type']).strip()
+                        if not self._is_empty(values['assessment_type'])
+                        else False
+                    ),
                     'assessment_type_id': (
                         assessment_type.id if assessment_type else False
                     ),
+
+                    'source_assessment_scope': (
+                        str(values['assessment_scope']).strip()
+                        if not self._is_empty(values['assessment_scope'])
+                        else False
+                    ),
                     'assessment_scope_id': (
                         assessment_scope.id if assessment_scope else False
+                    ),
+
+                    'source_priority': (
+                        str(values['priority']).strip()
+                        if not self._is_empty(values['priority'])
+                        else False
                     ),
                     'priority_id': (
                         priority.id if priority else False
                     ),
 
-                    'state': status or 'not_scheduled',
+                    'source_status': (
+                        str(values['status']).strip()
+                        if not self._is_empty(values['status'])
+                        else False
+                    ),
+                    'state': state,
+                    'status_error': status_error,
+
+                    'source_date': (
+                        str(values['date'])
+                        if not self._is_empty(values['date'])
+                        else False
+                    ),
                     'assessment_date': assessment_date,
+                    'date_parse_error': date_parse_error,
 
                     'assessor': (
-                        str(values['Assessor']).strip()
-                        if not self._is_empty(values['Assessor'])
+                        str(values['assessor']).strip()
+                        if not self._is_empty(values['assessor'])
                         else False
                     ),
                     'notes': (
-                        str(values['Notes']).strip()
-                        if not self._is_empty(values['Notes'])
+                        str(values['notes']).strip()
+                        if not self._is_empty(values['notes'])
                         else False
                     ),
                     'ops_notes': (
-                        str(values['Ops Notes']).strip()
-                        if not self._is_empty(values['Ops Notes'])
+                        str(values['ops_notes']).strip()
+                        if not self._is_empty(values['ops_notes'])
                         else False
                     ),
 
@@ -585,11 +617,7 @@ class PaoQaImportWizard(models.TransientModel):
                         (6, 0, candidates.ids)
                     ],
                     'partner_id': partner.id if partner else False,
-
-                    'error_message': '\n'.join(errors) or False,
-                    'warning_message': '\n'.join(warnings) or False,
                 })
-
 
         workbook.close()
 
@@ -618,7 +646,7 @@ class PaoQaImportWizard(models.TransientModel):
         }
 
     # ---------------------------------------------------------
-    # Import
+    # IMPORT
     # ---------------------------------------------------------
 
     def action_import(self):
@@ -635,37 +663,21 @@ class PaoQaImportWizard(models.TransientModel):
                 _('You do not have access to the selected company.')
             )
 
-        # A manually selected partner must belong to the candidates
-        # found during analysis and must still be an auditor.
-        for line in self.line_ids.filtered(
-            lambda item: not item.skipped
-        ):
-            
-            if len(line.candidate_partner_ids) > 1 and not line.partner_id:
-                raise UserError(_(
-                    'Select an auditor contact for sheet "%s", row %s.'
-                ) % (line.sheet_name, line.excel_row))
-
-            if line.candidate_partner_ids and line.partner_id:
-                if line.partner_id not in line.candidate_partner_ids:
-                    raise UserError(_(
-                        'The selected auditor is not one of the '
-                        'matching contacts for Excel row %s.'
-                    ) % line.excel_row)
-
-                if not line.partner_id.ado_is_auditor:
-                    raise UserError(_(
-                        'The selected contact is no longer marked '
-                        'as an auditor.'
-                    ))
-
-        blocking_lines = self.line_ids.filtered(
-            lambda line: not line.skipped and line.error_message
+        active_lines = self.line_ids.filtered(
+            lambda line: not line.skipped
         )
 
-        if blocking_lines:
+        # Revalidate all rows before importing.
+        active_lines.invalidate_recordset()
+
+        invalid_lines = active_lines.filtered(
+            lambda line: line.error_message
+        )
+
+        if invalid_lines:
             details = []
-            for line in blocking_lines:
+
+            for line in invalid_lines:
                 details.append(
                     '%s / row %s: %s' % (
                         line.sheet_name,
@@ -681,9 +693,13 @@ class PaoQaImportWizard(models.TransientModel):
 
         records_to_create = []
 
-        for line in self.line_ids.filtered(
-            lambda item: not item.skipped
-        ):
+        for line in active_lines:
+            if line.partner_id and not line.partner_id.ado_is_auditor:
+                raise UserError(_(
+                    'The selected contact in sheet "%s", row %s '
+                    'is no longer marked as an auditor.'
+                ) % (line.sheet_name, line.excel_row))
+
             country = line.country_id
 
             if line.partner_id and line.partner_id.country_id:
@@ -691,11 +707,12 @@ class PaoQaImportWizard(models.TransientModel):
 
             if not country:
                 raise UserError(_(
-                    'A country is required for Excel row %s.'
-                ) % line.excel_row)
+                    'A country is required for sheet "%s", row %s.'
+                ) % (line.sheet_name, line.excel_row))
 
             records_to_create.append({
                 'partner_id': line.partner_id.id or False,
+
                 'first_name': line.first_name,
                 'last_name': line.last_name,
                 'email': line.email,
@@ -708,11 +725,12 @@ class PaoQaImportWizard(models.TransientModel):
                 'state': line.state,
                 'assessment_date': line.assessment_date,
 
+                'tracker_year': line.tracker_year,
+
                 'assessor': line.assessor,
                 'notes': line.notes,
                 'ops_notes': line.ops_notes,
 
-                'tracker_year': line.tracker_year,
                 'company_id': self.company_id.id,
                 'source': 'import',
             })
@@ -720,11 +738,13 @@ class PaoQaImportWizard(models.TransientModel):
         if not records_to_create:
             raise UserError(_('There are no records to import.'))
 
-        # The context exception is intentionally limited to this
-        # import operation. It does not persist on the records.
-        self.env['pao.qa.assessments'].with_context(
+        Assessment = self.env['pao.qa.assessments'].with_company(
+            self.company_id
+        ).with_context(
             allow_import_without_auditor=True,
-        ).create(records_to_create)
+        )
+
+        Assessment.create(records_to_create)
 
         return {
             'type': 'ir.actions.client',
@@ -732,8 +752,12 @@ class PaoQaImportWizard(models.TransientModel):
             'params': {
                 'title': _('Import completed'),
                 'message': _(
-                    '%s assessment records were imported successfully.'
-                ) % len(records_to_create),
+                    '%s assessment records were imported successfully. '
+                    '%s rows were ignored.'
+                ) % (
+                    len(records_to_create),
+                    self.skipped_rows,
+                ),
                 'type': 'success',
                 'sticky': False,
                 'next': {
@@ -758,11 +782,12 @@ class PaoQaImportWizardLine(models.TransientModel):
         string='Sheet',
         readonly=True,
     )
-    tracker_year = fields.Char(
-        readonly=True,
-    )
     excel_row = fields.Integer(
         string='Excel Row',
+        readonly=True,
+    )
+
+    tracker_year = fields.Char(
         readonly=True,
     )
 
@@ -770,13 +795,13 @@ class PaoQaImportWizardLine(models.TransientModel):
         readonly=True,
     )
 
-    first_name = fields.Char(
-        string='First Name',
-    )
-    last_name = fields.Char(
-        string='Last Name',
-    )
-    email = fields.Char()
+    # ---------------------------------------------------------
+    # Assessment data
+    # ---------------------------------------------------------
+
+    first_name = fields.Char(string='First Name')
+    last_name = fields.Char(string='Last Name')
+    email = fields.Char(string='Email')
 
     country_id = fields.Many2one(
         'res.country',
@@ -787,10 +812,12 @@ class PaoQaImportWizardLine(models.TransientModel):
         'pao.qa.assessment.type',
         string='Assessment Type',
     )
+
     assessment_scope_id = fields.Many2one(
         'pao.qa.assessment.scope',
         string='Assessment Scope',
     )
+
     priority_id = fields.Many2one(
         'pao.qa.assessment.priority',
         string='Priority',
@@ -804,30 +831,193 @@ class PaoQaImportWizardLine(models.TransientModel):
             ('completed', 'Completed'),
         ],
         string='Status',
+        default='not_scheduled',
     )
 
-    assessment_date = fields.Date(
-        string='Date',
-    )
+    assessment_date = fields.Date(string='Date')
 
-    assessor = fields.Char()
-    notes = fields.Text()
-    ops_notes = fields.Text()
+    partner_id = fields.Many2one(
+        'res.partner',
+        string='Auditor Contact',
+        domain="[('ado_is_auditor', '=', True)]",
+    )
 
     candidate_partner_ids = fields.Many2many(
         'res.partner',
         string='Matching Auditors',
     )
 
-    partner_id = fields.Many2one(
-        'res.partner',
-        string='Auditor Contact',
-        domain="[('id', 'in', candidate_partner_ids)]",
-    )
+    # ---------------------------------------------------------
+    # Source values (used for validation and correction)
+    # ---------------------------------------------------------
+
+    source_country = fields.Char()
+    source_assessment_type = fields.Char()
+    source_assessment_scope = fields.Char()
+    source_priority = fields.Char()
+    source_status = fields.Char()
+    source_date = fields.Char()
+
+    status_error = fields.Boolean(default=False)
+    date_parse_error = fields.Boolean(default=False)
+
+    # ---------------------------------------------------------
+    # Preserved assessment fields
+    # ---------------------------------------------------------
+
+    assessor = fields.Char()
+    notes = fields.Text()
+    ops_notes = fields.Text()
+
+    # ---------------------------------------------------------
+    # Dynamic validation
+    # ---------------------------------------------------------
 
     error_message = fields.Text(
-        readonly=True,
+        compute='_compute_validation',
     )
+
     warning_message = fields.Text(
-        readonly=True,
+        compute='_compute_validation',
     )
+
+    @api.depends(
+        'skipped',
+        'first_name',
+        'last_name',
+        'email',
+        'country_id',
+        'partner_id',
+        'partner_id.country_id',
+        'partner_id.ado_is_auditor',
+        'assessment_type_id',
+        'assessment_scope_id',
+        'priority_id',
+        'state',
+        'assessment_date',
+        'status_error',
+        'date_parse_error',
+        'candidate_partner_ids',
+    )
+    def _compute_validation(self):
+        for line in self:
+            errors = []
+            warnings = []
+
+            if line.skipped:
+                line.error_message = False
+                line.warning_message = _(
+                    'Ignored: row marked "Moved to 2026 tab".'
+                )
+                continue
+
+            if not (line.first_name or '').strip():
+                errors.append(_('First Name is required.'))
+
+            if not (line.last_name or '').strip():
+                errors.append(_('Last Name is required.'))
+
+            if not (line.email or '').strip():
+                errors.append(_('Email is required.'))
+
+            if not line.partner_id:
+                if not line.country_id:
+                    errors.append(_(
+                        'Country is required when no auditor contact is selected.'
+                    ))
+
+            elif not line.partner_id.ado_is_auditor:
+                errors.append(_(
+                    'The selected contact is not marked as an auditor.'
+                ))
+
+            if not line.assessment_type_id:
+                errors.append(_(
+                    'Assessment Type must be selected from the catalog.'
+                ))
+
+            if not line.assessment_scope_id:
+                errors.append(_(
+                    'Assessment Scope must be selected from the catalog.'
+                ))
+
+            if not line.priority_id:
+                errors.append(_(
+                    'Priority must be selected from the catalog.'
+                ))
+
+            if line.status_error:
+                errors.append(_(
+                    'The original Status value "%s" is not recognized. '
+                    'Select a valid status.'
+                ) % (line.source_status or ''))
+
+            if line.date_parse_error:
+                errors.append(_(
+                    'The original Date value "%s" could not be interpreted. '
+                    'Enter a valid date.'
+                ) % (line.source_date or ''))
+
+            if (
+                line.state == 'completed'
+                and not line.assessment_date
+            ):
+                errors.append(_(
+                    'Completed assessments must have an assessment date.'
+                ))
+
+            if (
+                len(line.candidate_partner_ids) > 1
+                and not line.partner_id
+            ):
+                errors.append(_(
+                    'Multiple auditor contacts match this row. '
+                    'Select the correct contact.'
+                ))
+
+            if (
+                not line.partner_id
+                and not line.candidate_partner_ids
+            ):
+                warnings.append(_(
+                    'No matching auditor contact was found. '
+                    'The assessment can be imported without a contact.'
+                ))
+
+            line.error_message = '\n'.join(errors) or False
+            line.warning_message = '\n'.join(warnings) or False
+
+    # ---------------------------------------------------------
+    # Onchanges
+    # ---------------------------------------------------------
+
+    @api.onchange('assessment_date')
+    def _onchange_assessment_date(self):
+        for line in self:
+            if line.assessment_date:
+                line.date_parse_error = False
+
+    @api.onchange('state')
+    def _onchange_state(self):
+        for line in self:
+            if line.state:
+                line.status_error = False
+
+    # ---------------------------------------------------------
+    # Open line detail
+    # ---------------------------------------------------------
+
+    def action_open_line(self):
+        self.ensure_one()
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Review Import Row'),
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'view_id': self.env.ref(
+                'pao_qa_assesments_tracker.view_qa_import_wizard_line_form'
+            ).id,
+            'target': 'new',
+        }
