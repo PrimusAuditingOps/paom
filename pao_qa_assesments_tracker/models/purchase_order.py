@@ -11,7 +11,7 @@ class PurchaseOrder(models.Model):
         if 'ac_audit_status' in vals:
             assessments = self.env['pao.qa.assessments'].sudo().search([
                 ('purchase_order_id', 'in', self.ids),
-                ('state', '=', 'not_scheduled'),
+                ('state', 'in', ['not_scheduled', 'scheduled']),
             ])
 
             assessments._sync_from_purchase_order()
@@ -26,13 +26,12 @@ class PurchaseOrderLine(models.Model):
     def create(self, vals_list):
         lines = super().create(vals_list)
 
-        # Synchronize when a new line receives a service start date.
         if any('service_start_date' in vals for vals in vals_list):
             orders = lines.mapped('order_id')
 
             assessments = self.env['pao.qa.assessments'].sudo().search([
                 ('purchase_order_id', 'in', orders.ids),
-                ('state', '=', 'not_scheduled'),
+                ('state', 'in', ['not_scheduled', 'scheduled']),
             ])
 
             assessments._sync_from_purchase_order()
@@ -47,7 +46,7 @@ class PurchaseOrderLine(models.Model):
 
             assessments = self.env['pao.qa.assessments'].sudo().search([
                 ('purchase_order_id', 'in', orders.ids),
-                ('state', '=', 'not_scheduled'),
+                ('state', 'in', ['not_scheduled', 'scheduled']),
             ])
 
             assessments._sync_from_purchase_order()
