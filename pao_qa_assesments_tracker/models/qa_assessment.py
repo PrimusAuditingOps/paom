@@ -1,4 +1,4 @@
-
+from odoo.tools.misc import format_date
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
@@ -332,14 +332,18 @@ class PaoQaAssessment(models.Model):
             })
 
             # Log the automatic update in the chatter.
+            formatted_date = format_date(rec.env, service_start_date)
+
             rec.message_post(
+                body_is_html=True,
+                author_id=self.env.ref('base.partner_root').id,
                 body=_(
                     'Assessment automatically scheduled from Purchase Order '
                     '<b>%s</b>.<br/>'
                     'Assessment date set to <b>%s</b>.'
                 ) % (
                     po.name,
-                    service_start_date,
+                    formatted_date,
                 )
             )
 
@@ -589,18 +593,25 @@ class PaoQaAssessment(models.Model):
             )
 
             for user in users:
+                formatted_date = format_date(
+                    rec.with_user(user).env,
+                    next_date,
+                )
+
                 rec.activity_schedule(
                     'mail.mail_activity_data_todo',
                     user_id=user.id,
                     summary=_('New QA assessment due'),
-                    note=_('QA assessment target date: %s') % next_date,
+                    note=_('QA assessment target date: %s') % formatted_date,
                 )
+
+            formatted_date = format_date(self.env, next_date)
 
             rec.message_post(
                 body=_(
                     'QA assessment generated automatically. '
                     'Next evaluation date: %s'
-                ) % next_date
+                ) % formatted_date
             )
 
     # ---------------------------------------------------------
