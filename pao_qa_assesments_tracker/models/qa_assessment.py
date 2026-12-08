@@ -71,7 +71,7 @@ class PaoQaAssessment(models.Model):
     )
 
     assessment_date = fields.Date(
-        string='Date',
+        string='Assessment Date',
         tracking=True,
         help='Actual completion date; required to mark completed.',
     )
@@ -84,8 +84,14 @@ class PaoQaAssessment(models.Model):
             "evaluation interval. QA can manually modify this date."
         ),
     )
+    
+    target_date = fields.Date(
+        string='Target Date',
+        tracking=True,
+        readonly=True,
+    )
 
-    assessor_id = fields.Many2one('res.users', string='Assessor', domain=[('share', '=', False)])
+    assesor = fields.Char(string="Assessor")
 
     notes = fields.Text(string='Notes')
     ops_notes = fields.Text(string='Ops Notes')
@@ -478,6 +484,7 @@ class PaoQaAssessment(models.Model):
 
             rec = self.create({
                 'partner_id': partner.id,
+                'target_date': next_date,
 
                 # Auditor information
                 'first_name': last_assessment.first_name,
@@ -489,7 +496,7 @@ class PaoQaAssessment(models.Model):
                 'assessment_type': last_assessment.assessment_type,
                 'assessment_scope': last_assessment.assessment_scope,
                 'priority': last_assessment.priority,
-                'assessor_id': last_assessment.assessor_id.id or False,
+                'assessor': last_assessment.assessor or False,
 
                 # Assignment and status
                 'responsible_id': (

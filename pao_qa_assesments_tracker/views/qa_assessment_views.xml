@@ -13,7 +13,7 @@
                 <field name="assessment_type"/>
                 <field name="assessment_scope"/>
                 <field name="priority"/>
-                <field name="assessor_id"/>
+                <field name="assessor"/>
                 <field name="responsible_id"/>
                 <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'"/>
                 <field name="notes" optional="hide"/>
@@ -46,9 +46,10 @@
                             <field name="priority" readonly="state == 'completed'"/>
                         </group>
                         <group>
-                            <field name="next_evaluation_date" readonly="state == 'completed'"/>
                             <field name="assessment_date" readonly="state == 'completed'"/>
-                            <field name="assessor_id" readonly="state == 'completed'"/>
+                            <field name="target_date" invisible="target_date == False"/>
+                            <field name="next_evaluation_date" readonly="1" invisible="state != 'completed'"/>
+                            <field name="assessor" readonly="state == 'completed'"/>
                             <field name="responsible_id" readonly="state == 'completed'"/>
                             <field name="purchase_order_id" readonly="state == 'completed'"/>
                             <field name="source" readonly="1"/>
@@ -69,7 +70,7 @@
                                     <field name="assessment_date"/>
                                     <field name="assessment_type"/>
                                     <field name="assessment_scope"/>
-                                    <field name="assessor_id"/>
+                                    <field name="assessor"/>
                                     <field name="state"/>
                                     <field name="current_indicator" string="" widget="badge" decoration-info="id == parent.id" invisible="id != parent.id"/>
                                 </tree>

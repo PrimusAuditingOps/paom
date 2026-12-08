@@ -85,12 +85,12 @@ class PaoQaImportWizard(models.TransientModel):
                     'ops_notes': row.get('Ops Notes') or False,
                     'source': 'import',
                 }
-                assessor = (row.get('Assessor') or '').strip()
-                if assessor:
-                    users = self.env['res.users'].search([('name', '=ilike', assessor), ('share', '=', False)])
-                    if len(users) != 1:
-                        raise ValueError('Assessor is not uniquely identifiable: %s' % assessor)
-                    vals['assessor_id'] = users.id
+                # assessor = (row.get('Assessor') or '').strip()
+                # if assessor:
+                #     users = self.env['res.users'].search([('name', '=ilike', assessor), ('share', '=', False)])
+                #     if len(users) != 1:
+                #         raise ValueError('Assessor is not uniquely identifiable: %s' % assessor)
+                #     vals['assessor_id'] = users.id #######ITS ASSESSOR NOW NOT ASSESSOR_ID#######
                 year = (row.get('Tracker Year') or '').strip()
                 if year:
                     vals['tracker_year'] = int(year)
