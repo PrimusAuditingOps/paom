@@ -110,7 +110,7 @@ class PaoQaAssessment(models.Model):
         readonly=True,
     )
 
-    tracker_year = fields.Integer(string='Source Sheet Year', readonly=True,)
+    tracker_year = fields.Char(string='Source Sheet', readonly=True,)
 
     company_id = fields.Many2one('res.company',default=lambda self: self.env.company,required=True,)
 
@@ -238,13 +238,28 @@ class PaoQaAssessment(models.Model):
     # Validations
     # ---------------------------------------------------------
 
+    # @api.constrains('state', 'partner_id')
+    # def _check_partner_required_for_state(self):
+    #     for rec in self:
+    #         if rec.state != 'not_scheduled' and not rec.partner_id:
+    #             raise ValidationError(
+    #                 _('An Auditor contact is required for this assessment status.')
+    #             )
+                
+    
     @api.constrains('state', 'partner_id')
     def _check_partner_required_for_state(self):
+        # Only the import operation can temporarily create assessments
+        # without an auditor, regardless of their imported state.
+        if self.env.context.get('allow_import_without_auditor'):
+            return
+
         for rec in self:
             if rec.state != 'not_scheduled' and not rec.partner_id:
                 raise ValidationError(
                     _('An Auditor contact is required for this assessment status.')
-                )
+            )
+
 
     @api.constrains('partner_id','first_name','last_name','email','country_id',
     )

@@ -6,6 +6,9 @@
     'category': 'Services',
     'license': 'LGPL-3',
     'depends': ['base', 'contacts', 'mail', 'purchase', 'auditordaysoff'],
+    'external_dependencies': {
+        'python': ['openpyxl'],
+    },
     'data': [
         'security/qa_security.xml',
         'security/ir.model.access.csv',
