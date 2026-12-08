@@ -62,7 +62,10 @@ class PaoQaImportWizard(models.TransientModel):
 
     @api.depends_context('uid')
     def _compute_allowed_company_ids(self):
-        allowed = self.env.companies
+        # env.companies only contains companies enabled in the current
+        # session context. The import wizard must offer every company the
+        # current user is allowed to access.
+        allowed = self.env.user.company_ids
         for wizard in self:
             wizard.allowed_company_ids = allowed
 
@@ -312,9 +315,81 @@ class PaoQaImportWizard(models.TransientModel):
     # ---------------------------------------------------------
 
     @api.model
-    def _find_auditor_candidates(self, first_name, last_name, email):
+    def _extract_email_addresses(self, value):
+        """Return normalized email addresses found in a contact email value.
+
+        This also supports contacts whose email field contains more than
+        one address separated by commas, semicolons, spaces or line breaks.
         """
-        Search auditor contacts across ALL companies.
+        if not value:
+            return set()
+
+        addresses = re.findall(
+            r"[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@"
+            r"[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?"
+            r"(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+",
+            str(value),
+            flags=re.IGNORECASE,
+        )
+        return {address.strip().casefold() for address in addresses}
+
+    @api.model
+    def _name_matches_import_row(
+        self, partner_first_name, partner_name, first_name, last_name
+    ):
+        """Compare imported first/surname tokens against a full contact name.
+
+        The imported Last Name may contain multiple words. All its
+        normalized tokens must be present in the contact name, in order;
+        extra middle names or additional surnames are allowed.
+        Punctuation and case are ignored.
+        """
+        partner_tokens = [
+            self._normalize_text(token)
+            for token in re.findall(r"[^\W_]+", partner_name or '', re.UNICODE)
+        ]
+        partner_tokens = [token for token in partner_tokens if token]
+
+        excel_first_tokens = [
+            self._normalize_text(token)
+            for token in re.findall(r"[^\W_]+", first_name or '', re.UNICODE)
+        ]
+        excel_last_tokens = [
+            self._normalize_text(token)
+            for token in re.findall(r"[^\W_]+", last_name or '', re.UNICODE)
+        ]
+        excel_first_tokens = [token for token in excel_first_tokens if token]
+        excel_last_tokens = [token for token in excel_last_tokens if token]
+
+        if not partner_tokens or not excel_first_tokens or not excel_last_tokens:
+            return False
+
+        # Use the assessment model's established name-splitting method
+        # for the contact's first name. The complete name is retained below
+        # to support compound surnames and extra name tokens.
+        if self._normalize_text(partner_first_name) != excel_first_tokens[0]:
+            return False
+
+        # Match every imported surname token in order, allowing other name
+        # tokens between them (e.g. two surnames or a middle name).
+        position = 1
+        for surname_token in excel_last_tokens:
+            try:
+                position = partner_tokens.index(surname_token, position) + 1
+            except ValueError:
+                return False
+
+        return True
+
+    @api.model
+    def _find_auditor_candidates(self, first_name, last_name, email):
+        """Find matching auditor contacts across all companies.
+
+        Only auditor contacts participate in matching, so a non-auditor
+        contact in the selected company cannot block an auditor in another
+        company. Email matching is case-insensitive and supports multiple
+        addresses stored in the contact's email field. Name matching ignores
+        case and punctuation and accepts multi-word surnames.
 
         Priority:
         1. A unique match in the selected company.
@@ -322,51 +397,50 @@ class PaoQaImportWizard(models.TransientModel):
            match exists.
         3. Otherwise, require manual selection.
         """
+        all_company_ids = self.env['res.company'].sudo().search([]).ids
         Partner = self.env['res.partner'].sudo().with_context(
             active_test=False,
-            allowed_company_ids=self.env['res.company'].sudo().search([]).ids,
+            allowed_company_ids=all_company_ids,
         )
 
         if not email:
             return Partner.browse(), Partner.browse()
 
-        email_normalized = str(email).strip().casefold()
+        imported_emails = self._extract_email_addresses(email)
+        if not imported_emails:
+            return Partner.browse(), Partner.browse()
 
-        partners = Partner.search([
-            ('ado_is_auditor', '=', True),
-            ('email', 'ilike', email_normalized),
-        ])
+        # Build an OR domain so one or several addresses from the Excel cell
+        # can match one or several addresses stored in res.partner.email.
+        email_domain = [('ado_is_auditor', '=', True)]
+        email_list = sorted(imported_emails)
+        if len(email_list) > 1:
+            email_domain.extend(['|'] * (len(email_list) - 1))
+        email_domain.extend(
+            [('email', 'ilike', address) for address in email_list]
+        )
+        partners = Partner.search(email_domain)
 
         assessment_model = self.env['pao.qa.assessments']
-
         matches = Partner.browse()
-
         for partner in partners:
-            if (partner.email or '').strip().casefold() != email_normalized:
+            partner_emails = self._extract_email_addresses(partner.email)
+            if not imported_emails.intersection(partner_emails):
                 continue
 
-            partner_first, partner_last = (
+            partner_first, _partner_last = (
                 assessment_model._split_partner_name(partner.name)
             )
-
-            excel_first = (
-                str(first_name or '').strip().split() or ['']
-            )[0]
-            excel_last = (
-                str(last_name or '').strip().split() or ['']
-            )[0]
-
-            if (
-                self._normalize_text(partner_first)
-                == self._normalize_text(excel_first)
-                and self._normalize_text(partner_last)
-                == self._normalize_text(excel_last)
+            if self._name_matches_import_row(
+                partner_first,
+                partner.name,
+                first_name,
+                last_name,
             ):
                 matches |= partner
 
         selected_company_matches = matches.filtered(
-            lambda partner:
-                partner.company_id.id == self.company_id.id
+            lambda partner: partner.company_id.id == self.company_id.id
         )
 
         return matches, selected_company_matches
@@ -412,7 +486,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.company_id:
             raise UserError(_('Please select a company.'))
 
-        if self.company_id not in self.env.companies:
+        if self.company_id not in self.env.user.company_ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
@@ -676,7 +750,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.line_ids:
             raise UserError(_('There are no rows to import.'))
 
-        if self.company_id not in self.env.companies:
+        if self.company_id not in self.env.user.company_ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
