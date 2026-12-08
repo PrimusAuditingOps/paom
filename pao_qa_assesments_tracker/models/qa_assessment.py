@@ -361,6 +361,22 @@ class PaoQaAssessment(models.Model):
         result = super().write(vals)
 
         new_partners = self.mapped('partner_id')
+        
+        # Complete pending activities when the assessment is completed.
+        if vals.get('state') == 'completed':
+            activities = self.env['mail.activity'].search([
+                ('res_model', '=', 'pao.qa.assessments'),
+                ('res_id', 'in', self.ids),
+                ('activity_type_id', '=', self.env.ref(
+                    'mail.mail_activity_data_todo'
+                ).id),
+                ('active', '=', True),
+            ])
+
+            if activities:
+                activities.action_feedback(
+                    feedback=_('Assessment completed.')
+                )
 
         if {'partner_id', 'responsible_id'} & set(vals):
             self._subscribe_relevant_users()
