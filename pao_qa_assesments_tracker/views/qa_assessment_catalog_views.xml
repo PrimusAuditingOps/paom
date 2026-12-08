@@ -111,4 +111,40 @@
         <field name="view_mode">tree,form</field>
     </record>
 
+    <!-- ========================= -->
+    <!-- Assessment Scheme -->
+    <!-- ========================= -->
+
+    <record id="view_qa_assessment_scheme_list" model="ir.ui.view">
+        <field name="name">pao.qa.assessment.scheme.list</field>
+        <field name="model">pao.qa.assessment.scheme</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="internal_name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_qa_assessment_scheme_form" model="ir.ui.view">
+        <field name="name">pao.qa.assessment.scheme.form</field>
+        <field name="model">pao.qa.assessment.scheme</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="internal_name" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qa_assessment_scheme" model="ir.actions.act_window">
+        <field name="name">Assessment Schemes</field>
+        <field name="res_model">pao.qa.assessment.scheme</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
 </odoo>

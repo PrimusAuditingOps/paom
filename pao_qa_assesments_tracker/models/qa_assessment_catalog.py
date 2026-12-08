@@ -72,3 +72,17 @@ class PaoQaAssessmentPriority(models.Model):
             'The internal name must be unique.',
         ),
     ]
+    
+class PaoQaAssessmentScheme(models.Model):
+    _name = 'pao.qa.assessment.scheme'
+    _description = 'QA Assessment scheme'
+    _inherit = 'pao.qa.assessment.catalog.mixin'
+    _order = 'name'
+
+    _sql_constraints = [
+        (
+            'internal_name_unique',
+            'UNIQUE(internal_name)',
+            'The internal name must be unique.',
+        ),
+    ]

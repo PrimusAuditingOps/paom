@@ -17,4 +17,6 @@
     <menuitem id="menu_qa_assessment_scope" name="Scope" parent="menu_qa_configuration" action="action_qa_assessment_scope" sequence="20" />
 
     <menuitem id="menu_qa_assessment_priority" name="Priority" parent="menu_qa_configuration" action="action_qa_assessment_priority" sequence="30" />
+
+    <menuitem id="menu_qa_assessment_scheme" name="Scheme" parent="menu_qa_configuration" action="action_qa_assessment_scheme" sequence="40" />
 </odoo>

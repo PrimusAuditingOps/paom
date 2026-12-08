@@ -54,6 +54,7 @@
                             <field name="target_date" invisible="target_date == False"/>
                             <field name="assessment_date" readonly="state == 'completed'"/>
                             <field name="next_evaluation_date" readonly="1" invisible="state != 'completed'"/>
+                            <field name="scheme" readonly="state == 'completed'" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
                             <field name="assessor" readonly="state == 'completed'"/>
                             <field name="responsible_id" readonly="state == 'completed'"/>
                             <field name="purchase_order_id" readonly="state == 'completed'"/>

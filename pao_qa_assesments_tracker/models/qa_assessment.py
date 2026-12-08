@@ -49,6 +49,13 @@ class PaoQaAssessment(models.Model):
         tracking=True,
         ondelete='restrict',
     )
+    
+    scheme = fields.Many2one(
+        'pao.qa.assessment.scheme',
+        string='Scheme',
+        tracking=True,
+        ondelete='restrict',
+    )
 
     state = fields.Selection(
         [
