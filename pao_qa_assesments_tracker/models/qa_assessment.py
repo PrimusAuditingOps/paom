@@ -470,14 +470,24 @@ class PaoQaAssessment(models.Model):
 
         for rec in self:
             if rec.state == 'completed':
-                if (
-                    set(vals.keys()) != {'state'}
-                    or vals.get('state') == 'completed'
-                ):
+                # Allow assigning an auditor to an imported completed
+                # assessment that originally had no matching contact.
+                is_imported_auditor_assignment = (
+                    set(vals.keys()) == {'partner_id'}
+                    and rec.source == 'import'
+                    and not rec.partner_id
+                    and bool(vals.get('partner_id'))
+                )
+
+                if is_imported_auditor_assignment:
+                    continue
+
+                if set(vals.keys()) != {'state'} or vals.get('state') == 'completed':
                     raise ValidationError(
                         _('Completed assessments cannot be modified. '
-                          'Revert the status first.')
+                        'Revert the status first.')
                     )
+
 
         old_partners = self.mapped('partner_id')
 
