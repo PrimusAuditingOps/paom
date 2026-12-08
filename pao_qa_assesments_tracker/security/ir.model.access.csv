@@ -11,3 +11,6 @@ access_qa_assessment_scope_manager,qa.assessment.scope.manager,model_pao_qa_asse
 
 access_qa_assessment_priority_user,qa.assessment.priority.user,model_pao_qa_assessment_priority,pao_qa_assesments_tracker.group_qa_user,1,0,0,0
 access_qa_assessment_priority_manager,qa.assessment.priority.manager,model_pao_qa_assessment_priority,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
+
+access_qa_assessment_scheme_user,qa.assessment.scheme.user,model_pao_qa_assessment_scheme,pao_qa_assesments_tracker.group_qa_user,1,0,0,0
+access_qa_assessment_scheme_manager,qa.assessment.scheme.manager,model_pao_qa_assessment_scheme,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
