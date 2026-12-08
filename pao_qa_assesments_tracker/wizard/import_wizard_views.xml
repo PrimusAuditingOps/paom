@@ -1,10 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- -------------------------------------------------- -->
-    <!-- Main import wizard                                 -->
-    <!-- -------------------------------------------------- -->
-
+<!-- Main import wizard -->
     <record id="view_qa_import_wizard_form" model="ir.ui.view">
         <field name="name">pao.qa.import.wizard.form</field>
         <field name="model">pao.qa.import.wizard</field>
@@ -105,9 +101,7 @@
     </record>
 
 
-    <!-- -------------------------------------------------- -->
-    <!-- Individual import line review                      -->
-    <!-- -------------------------------------------------- -->
+<!-- Individual import line review -->
 
     <record id="view_qa_import_wizard_line_form" model="ir.ui.view">
         <field name="name">pao.qa.import.wizard.line.form</field>
@@ -227,10 +221,7 @@
         </field>
     </record>
 
-
-    <!-- -------------------------------------------------- -->
-    <!-- Action                                              -->
-    <!-- -------------------------------------------------- -->
+<!-- Action -->
 
     <record id="action_qa_import" model="ir.actions.act_window">
         <field name="name">Import Assessments</field>
