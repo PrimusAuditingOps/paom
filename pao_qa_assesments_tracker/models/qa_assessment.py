@@ -327,9 +327,10 @@ class PaoQaAssessment(models.Model):
 
             # Update without automatic tracking.
             odoo_bot = self.env.ref('base.user_root')
-            rec.with_context(
-                mail_notrack=True
-            ).with_user(odoo_bot).write({
+
+            rec.with_user(odoo_bot).with_context(
+                tracking_disable=True
+            ).write({
                 'assessment_date': service_start_date,
                 'state': 'scheduled',
             })
