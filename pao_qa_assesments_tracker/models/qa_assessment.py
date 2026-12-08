@@ -91,7 +91,7 @@ class PaoQaAssessment(models.Model):
         readonly=True,
     )
 
-    assesor = fields.Char(string="Assessor")
+    assessor = fields.Char(string="Assessor")
 
     notes = fields.Text(string='Notes')
     ops_notes = fields.Text(string='Ops Notes')
