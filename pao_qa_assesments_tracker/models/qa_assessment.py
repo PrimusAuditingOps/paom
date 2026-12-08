@@ -326,7 +326,7 @@ class PaoQaAssessment(models.Model):
             service_start_date = first_line.service_start_date
 
             # Update the assessment.
-            odoo_bot = self.env.ref('base.partner_root').id,
+            odoo_bot = self.env.ref('base.user_root')
             rec.with_user(odoo_bot).write({
                 'assessment_date': service_start_date,
                 'state': 'scheduled',
