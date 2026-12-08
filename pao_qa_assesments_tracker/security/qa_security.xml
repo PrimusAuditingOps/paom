@@ -11,4 +11,11 @@
         <field name="category_id" ref="module_category_qa"/>
         <field name="implied_ids" eval="[(4, ref('group_qa_user'))]"/>
     </record>
+
+    <record id="rule_pao_qa_assessments_company" model="ir.rule">
+        <field name="name">QA Assessments: Multi-company</field>
+        <field name="model_id" ref="model_pao_qa_assessments"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>
