@@ -26,16 +26,11 @@
         <field name="arch" type="xml">
             <form string="QA Assessment">
                 <header>
-                    <button name="action_set_scheduled" type="object" string="Schedule" invisible="state != 'not_scheduled'"/>
-
-                    <button name="action_set_pending_report" type="object" string="Pending Report" invisible="state != 'scheduled'"/>
-
-                    <button name="action_set_completed" type="object" string="Complete" invisible="state != 'pending_report'"/>
-
-                    <button name="action_revert_to_pending_report" type="object" string="Reopen" invisible="state != 'completed'"/>
-
+                    <button name="action_set_scheduled" type="object" string="Schedule" invisible="state != 'not_scheduled'" class="oe_highlight"/>
+                    <button name="action_set_pending_report" type="object" string="Pending Report" invisible="state != 'scheduled'" class="oe_highlight"/>
+                    <button name="action_set_completed" type="object" string="Complete" invisible="state != 'pending_report'" class="oe_highlight"/>
+                    <button name="action_revert_to_pending_report" type="object" string="Reopen" invisible="state != 'completed'" class="oe_highlight"/>
                     <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" readonly="1"/>
-
                     <!-- <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}" readonly="context.get('from_qa_history', False)"/> -->
                 </header>
                 <sheet>
@@ -51,9 +46,9 @@
                             <field name="last_name" readonly="state == 'completed'"/>
                             <field name="email" readonly="state == 'completed'"/>
                             <field name="country_id" readonly="state == 'completed'"/>
-                            <field name="assessment_type" readonly="state == 'completed'"/>
-                            <field name="assessment_scope" readonly="state == 'completed'"/>
-                            <field name="priority" readonly="state == 'completed'"/>
+                            <field name="assessment_type" readonly="state == 'completed'" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="assessment_scope" readonly="state == 'completed'" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="priority" readonly="state == 'completed'" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
                         </group>
                         <group>
                             <field name="target_date" invisible="target_date == False"/>

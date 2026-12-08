@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <!-- Assessment Types -->
+    <record id="qa_assessment_type_initial" model="pao.qa.assessment.type">
+        <field name="name">Initial</field>
+    </record>
+
+    <record id="qa_assessment_type_witness" model="pao.qa.assessment.type">
+        <field name="name">Witness</field>
+    </record>
+
+
+    <!-- Assessment Scopes -->
+    <record id="qa_assessment_scope_any" model="pao.qa.assessment.scope">
+        <field name="name">Any</field>
+    </record>
+
+    <record id="qa_assessment_scope_gap" model="pao.qa.assessment.scope">
+        <field name="name">GAP</field>
+    </record>
+
+    <record id="qa_assessment_scope_gmp" model="pao.qa.assessment.scope">
+        <field name="name">GMP</field>
+    </record>
+
+    <record id="qa_assessment_scope_pr" model="pao.qa.assessment.scope">
+        <field name="name">PR</field>
+    </record>
+
+    <record id="qa_assessment_scope_wet_ph" model="pao.qa.assessment.scope">
+        <field name="name">Wet PH</field>
+    </record>
+
+    <record id="qa_assessment_scope_sd" model="pao.qa.assessment.scope">
+        <field name="name">SD</field>
+    </record>
+
+
+    <!-- Assessment Priorities -->
+    <record id="qa_assessment_priority_critical" model="pao.qa.assessment.priority">
+        <field name="name">Critical</field>
+    </record>
+
+    <record id="qa_assessment_priority_high" model="pao.qa.assessment.priority">
+        <field name="name">High</field>
+    </record>
+
+    <record id="qa_assessment_priority_medium" model="pao.qa.assessment.priority">
+        <field name="name">Medium</field>
+    </record>
+
+    <record id="qa_assessment_priority_low" model="pao.qa.assessment.priority">
+        <field name="name">Low</field>
+    </record>
+
+</odoo>

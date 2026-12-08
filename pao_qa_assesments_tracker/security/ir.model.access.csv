@@ -2,3 +2,12 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_qa_user,qa.user,model_pao_qa_assessments,pao_qa_assesments_tracker.group_qa_user,1,1,1,0
 access_qa_manager,qa.manager,model_pao_qa_assessments,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
 access_qa_import_manager,qa.import.manager,model_pao_qa_import_wizard,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
+
+access_qa_assessment_type_user,qa.assessment.type.user,model_pao_qa_assessment_type,pao_qa_assesments_tracker.group_qa_user,1,0,0,0
+access_qa_assessment_type_manager,qa.assessment.type.manager,model_pao_qa_assessment_type,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
+
+access_qa_assessment_scope_user,qa.assessment.scope.user,model_pao_qa_assessment_scope,pao_qa_assesments_tracker.group_qa_user,1,0,0,0
+access_qa_assessment_scope_manager,qa.assessment.scope.manager,model_pao_qa_assessment_scope,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1
+
+access_qa_assessment_priority_user,qa.assessment.priority.user,model_pao_qa_assessment_priority,pao_qa_assesments_tracker.group_qa_user,1,0,0,0
+access_qa_assessment_priority_manager,qa.assessment.priority.manager,model_pao_qa_assessment_priority,pao_qa_assesments_tracker.group_qa_manager,1,1,1,1

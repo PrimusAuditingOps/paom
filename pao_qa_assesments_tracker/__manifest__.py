@@ -14,6 +14,7 @@
         'wizard/import_wizard_views.xml',
         'views/menus.xml',
         'data/cron.xml',
+        'data/qa_assessment_catalog_data.xml',
     ],
     'application': True,
     'installable': True,

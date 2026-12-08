@@ -1,5 +1,20 @@
 <odoo>
-    <menuitem id="menu_qa_root" name="QA Assesments" sequence="65" groups="pao_qa_assesments_tracker.group_qa_user" web_icon="pao_qa_assesments_tracker,static/description/icon.png"/>
-    <menuitem id="menu_qa_assessments" name="QA Assessments" parent="menu_qa_root" action="action_qa_assessments" sequence="10"/>
-    <menuitem id="menu_qa_import" name="Import Historical Assessments" parent="menu_qa_root" action="action_qa_import" sequence="30" groups="pao_qa_assesments_tracker.group_qa_manager"/>
+    <!-- Main menu -->
+    <menuitem id="menu_qa_root" name="QA Assesments" sequence="65" groups="pao_qa_assesments_tracker.group_qa_user" web_icon="pao_qa_assesments_tracker,static/description/icon.png" />
+
+    <!-- Assessments -->
+    <menuitem id="menu_qa_assessments" name="QA Assessments" parent="menu_qa_root" action="action_qa_assessments" sequence="10" />
+
+    <!-- Import -->
+    <menuitem id="menu_qa_import" name="Import Historical Assessments" parent="menu_qa_root" action="action_qa_import" sequence="30" groups="pao_qa_assesments_tracker.group_qa_manager" />
+
+    <!-- Configuration -->
+    <menuitem id="menu_qa_configuration" name="Configuration" parent="menu_qa_root" sequence="90" groups="pao_qa_assesments_tracker.group_qa_manager" />
+
+    <!-- Configuration submenus -->
+    <menuitem id="menu_qa_assessment_type" name="Type" parent="menu_qa_configuration" action="action_qa_assessment_type" sequence="10" />
+
+    <menuitem id="menu_qa_assessment_scope" name="Scope" parent="menu_qa_configuration" action="action_qa_assessment_scope" sequence="20" />
+
+    <menuitem id="menu_qa_assessment_priority" name="Priority" parent="menu_qa_configuration" action="action_qa_assessment_priority" sequence="30" />
 </odoo>

@@ -29,31 +29,25 @@ class PaoQaAssessment(models.Model):
     last_name = fields.Char(string='Last Name')
     email = fields.Char(string='Email')
     country_id = fields.Many2one('res.country', string='Country')
-    assessment_type = fields.Selection([
-        ('initial', 'Initial'), ('witness', 'Witness')], 
-        string='Assessment Type', tracking=True
+    assessment_type = fields.Many2one(
+        'pao.qa.assessment.type',
+        string='Assessment Type',
+        tracking=True,
+        ondelete='restrict',
     )
-    assessment_scope = fields.Selection(
-        [
-            ('any', 'Any'),
-            ('gap', 'GAP'),
-            ('gmp', 'GMP'),
-            ('pr', 'PR'),
-            ('wet_ph', 'Wet PH'),
-            ('sd', 'SD'),
-        ],
+
+    assessment_scope = fields.Many2one(
+        'pao.qa.assessment.scope',
         string='Assessment Scope',
         tracking=True,
+        ondelete='restrict',
     )
-    priority = fields.Selection(
-        selection=[
-            ('critical', 'Critical'),
-            ('high', 'High'),
-            ('medium', 'Medium'),
-            ('low', 'Low'),
-        ],
-        default='low',
+
+    priority = fields.Many2one(
+        'pao.qa.assessment.priority',
+        string='Priority',
         tracking=True,
+        ondelete='restrict',
     )
 
     state = fields.Selection(
