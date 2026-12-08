@@ -79,7 +79,6 @@ class PaoQaAssessment(models.Model):
 
     next_evaluation_date = fields.Date(
         string="Next Evaluation Date",
-        tracking=True,
         help=(
             "Calculated from the assessment date and the auditor's "
             "evaluation interval. QA can manually modify this date."
@@ -304,52 +303,105 @@ class PaoQaAssessment(models.Model):
         self.write({'state': 'pending_report'})
         
     
+    
     def _sync_from_purchase_order(self):
-        for rec in self:
-            # Only Not Scheduled assessments can be updated.
-            if rec.state != 'not_scheduled':
-                continue
+        odoo_bot = self.env.ref('base.user_root')
 
+        for rec in self:
             po = rec.purchase_order_id
             if not po:
                 continue
 
-            if (po.ac_audit_status.name or '').strip().casefold() not in ('confirmada','confirmed',):
-                continue
+            is_confirmed = (
+                (po.ac_audit_status.name or '').strip().casefold()
+                in ('confirmada', 'confirmed')
+            )
 
             # Get the first purchase order line.
             first_line = po.order_line[:1]
 
-            if not first_line or not first_line.service_start_date:
-                continue
-
-            service_start_date = first_line.service_start_date
-
-            # Update without automatic tracking.
-            odoo_bot = self.env.ref('base.user_root')
-
-            rec.with_user(odoo_bot).with_context(
-                tracking_disable=True
-            ).write({
-                'assessment_date': service_start_date,
-                'state': 'scheduled',
-            })
-
-            # Log the automatic update in the chatter.
-            formatted_date = format_date(rec.env, service_start_date)
-
-            rec.message_post(
-                body_is_html=True,
-                author_id=self.env.ref('base.partner_root').id,
-                body=_(
-                    'Assessment automatically scheduled from Purchase Order '
-                    '<b>%s</b>.<br/>'
-                    'Assessment date set to <b>%s</b>.'
-                ) % (
-                    po.name,
-                    formatted_date,
-                )
+            service_start_date = (
+                first_line.service_start_date
+                if first_line
+                else False
             )
+
+            can_schedule = is_confirmed and bool(service_start_date)
+
+            # Not Scheduled: automatically schedule if the PO qualifies.
+            if rec.state == 'not_scheduled':
+                if not can_schedule:
+                    continue
+
+                rec.with_user(odoo_bot).with_context(
+                    tracking_disable=True
+                ).write({
+                    'assessment_date': service_start_date,
+                    'state': 'scheduled',
+                })
+
+                formatted_date = format_date(rec.env, service_start_date)
+
+                rec.message_post(
+                    body_is_html=True,
+                    author_id=odoo_bot.partner_id.id,
+                    body=_(
+                        'Assessment automatically scheduled from Purchase Order '
+                        '<b>%s</b>.<br/>'
+                        'Assessment date set to <b>%s</b>.'
+                    ) % (
+                        po.name,
+                        formatted_date,
+                    )
+                )
+
+            # Scheduled: keep synchronized with the PO.
+            elif rec.state == 'scheduled':
+                if can_schedule:
+                    if rec.assessment_date == service_start_date:
+                        continue
+
+                    rec.with_user(odoo_bot).with_context(
+                        tracking_disable=True
+                    ).write({
+                        'assessment_date': service_start_date,
+                    })
+
+                    formatted_date = format_date(rec.env, service_start_date)
+
+                    rec.message_post(
+                        body_is_html=True,
+                        author_id=odoo_bot.partner_id.id,
+                        body=_(
+                            'Assessment date automatically updated from '
+                            'Purchase Order <b>%s</b>.<br/>'
+                            'New assessment date: <b>%s</b>.'
+                        ) % (
+                            po.name,
+                            formatted_date,
+                        )
+                    )
+
+                else:
+                    rec.with_user(odoo_bot).with_context(
+                        tracking_disable=True
+                    ).write({
+                        'assessment_date': False,
+                        'state': 'not_scheduled',
+                    })
+
+                    rec.message_post(
+                        body_is_html=True,
+                        author_id=odoo_bot.partner_id.id,
+                        body=_(
+                            'Assessment scheduling reverted because Purchase '
+                            'Order <b>%s</b> is no longer confirmed or has no '
+                            'service start date.<br/>'
+                            'Status changed to <b>Not Scheduled</b> and '
+                            'assessment date cleared.'
+                        ) % po.name
+                    )
+
 
 
     # ---------------------------------------------------------
