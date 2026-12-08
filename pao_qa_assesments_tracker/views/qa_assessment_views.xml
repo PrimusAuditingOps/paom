@@ -26,7 +26,17 @@
         <field name="arch" type="xml">
             <form string="QA Assessment">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}" readonly="context.get('from_qa_history', False)"/>
+                    <button name="action_set_scheduled" type="object" string="Schedule" invisible="state != 'not_scheduled'"/>
+
+                    <button name="action_set_pending_report" type="object" string="Pending Report" invisible="state != 'scheduled'"/>
+
+                    <button name="action_set_completed" type="object" string="Complete" invisible="state != 'pending_report'"/>
+
+                    <button name="action_revert_to_pending_report" type="object" string="Reopen" invisible="state != 'completed'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" readonly="1"/>
+
+                    <!-- <field name="state" widget="statusbar" statusbar_visible="not_scheduled,scheduled,pending_report,completed" options="{'clickable': True}" readonly="context.get('from_qa_history', False)"/> -->
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -101,7 +111,8 @@
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
                             <strong>
-                                <field name="first_name"/> <field name="last_name"/>
+                                <field name="first_name"/>
+                                <field name="last_name"/>
                             </strong>
 
                             <div>

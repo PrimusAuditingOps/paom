@@ -286,6 +286,21 @@ class PaoQaAssessment(models.Model):
                 raise ValidationError(
                     _('A completed assessment requires an actual assessment date.')
                 )
+                
+    def action_set_scheduled(self):
+        self.write({'state': 'scheduled'})
+
+
+    def action_set_pending_report(self):
+        self.write({'state': 'pending_report'})
+
+
+    def action_set_completed(self):
+        self.write({'state': 'completed'})
+
+
+    def action_revert_to_pending_report(self):
+        self.write({'state': 'pending_report'})
 
     # ---------------------------------------------------------
     # Create
