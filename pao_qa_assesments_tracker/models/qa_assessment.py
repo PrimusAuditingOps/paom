@@ -302,6 +302,47 @@ class PaoQaAssessment(models.Model):
 
     def action_revert_to_pending_report(self):
         self.write({'state': 'pending_report'})
+        
+    
+    def _sync_from_purchase_order(self):
+        for rec in self:
+            # Only Not Scheduled assessments can be updated.
+            if rec.state != 'not_scheduled':
+                continue
+
+            po = rec.purchase_order_id
+            if not po:
+                continue
+
+            if (po.ac_audit_status.name or '').strip().casefold() not in ('confirmada','confirmed',):
+                continue
+
+            # Get the first purchase order line.
+            first_line = po.order_line[:1]
+
+            if not first_line or not first_line.service_start_date:
+                continue
+
+            service_start_date = first_line.service_start_date
+
+            # Update the assessment.
+            rec.write({
+                'assessment_date': service_start_date,
+                'state': 'scheduled',
+            })
+
+            # Log the automatic update in the chatter.
+            rec.message_post(
+                body=_(
+                    'Assessment automatically scheduled from Purchase Order '
+                    '<b>%s</b>.<br/>'
+                    'Assessment date set to <b>%s</b>.'
+                ) % (
+                    po.name,
+                    service_start_date,
+                )
+            )
+
 
     # ---------------------------------------------------------
     # Create
@@ -367,7 +408,9 @@ class PaoQaAssessment(models.Model):
 
         result = super().write(vals)
 
-        new_partners = self.mapped('partner_id')
+        if 'purchase_order_id' in vals:
+            self._sync_from_purchase_order()
+
         
         # Complete pending activities when the assessment is completed.
         if vals.get('state') == 'completed':
@@ -393,6 +436,8 @@ class PaoQaAssessment(models.Model):
         #
         # The contact will then calculate the next date using the
         # actual completion date and its current interval.
+        
+        new_partners = self.mapped('partner_id')
 
         if vals.get('state') == 'completed':
             manual_partners = new_partners.filtered(
