@@ -3,6 +3,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError
 
 
 class PaoQaAssessment(models.Model):
@@ -255,7 +256,20 @@ class PaoQaAssessment(models.Model):
     #             raise ValidationError(
     #                 _('An Auditor contact is required for this assessment status.')
     #             )
-                
+    
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_completed_or_cron(self):
+        protected_records = self.filtered(
+            lambda rec: (
+                rec.state == 'completed'
+                or rec.source == 'cron'
+            )
+        )
+
+        if protected_records and not self.env.user.has_group('base.group_system'):
+            raise UserError(_(
+                "You cannot delete an Assessment that is completed or was created automatically."
+        ))
     
     @api.constrains('state', 'partner_id')
     def _check_partner_required_for_state(self):
