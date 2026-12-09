@@ -57,14 +57,26 @@ class PaoQaImportWizard(models.TransientModel):
     error_rows = fields.Integer(compute='_compute_totals')
 
     # ---------------------------------------------------------
+    # USER COMPANY ACCESS
+    # ---------------------------------------------------------
+
+    def _get_user_available_company_ids(self):
+        """Return every company assigned to the current user.
+
+        Read the user's company assignment independently from the active
+        multi-company switcher. Contact searches still run as the current
+        user; this method does not grant additional access.
+        """
+        user = self.env['res.users'].sudo().browse(self.env.uid)
+        return user.company_ids.ids
+
+    # ---------------------------------------------------------
     # COMPUTED FIELDS
     # ---------------------------------------------------------
 
     @api.depends_context('uid')
     def _compute_available_company_ids(self):
-        # Use every company assigned to the current user, not only the
-        # companies currently active in the session.
-        company_ids = self.env.user.company_ids.ids
+        company_ids = self._get_user_available_company_ids()
         for wizard in self:
             wizard.available_company_ids = [(6, 0, company_ids)]
 
@@ -389,10 +401,10 @@ class PaoQaImportWizard(models.TransientModel):
         matching. The search is performed as the current user and with all
         companies assigned to that user in the allowed_company_ids context.
         """
-        user_company_ids = self.env.user.company_ids.ids
+        user_company_ids = self._get_user_available_company_ids()
         Partner = self.env['res.partner'].with_context(
-            active_test=False,
             allowed_company_ids=user_company_ids,
+            active_test=False,
         )
 
         if not email:
@@ -472,8 +484,12 @@ class PaoQaImportWizard(models.TransientModel):
         # companies currently enabled in the multi-company switcher. For this
         # wizard, use every company assigned to the user. This does not grant
         # additional access: it only restores the user's full company access.
-        user_company_ids = self.env.user.company_ids.ids
-        self = self.with_context(allowed_company_ids=user_company_ids)
+        user_company_ids = self._get_user_available_company_ids()
+        analysis_context = dict(
+            self.env.context,
+            allowed_company_ids=user_company_ids,
+        )
+        self = self.with_context(analysis_context)
 
         if not self.file:
             raise UserError(_('Please upload an Excel file.'))
@@ -481,7 +497,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.company_id:
             raise UserError(_('Please select a company.'))
 
-        if self.company_id not in self.env.user.company_ids:
+        if self.company_id.id not in user_company_ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
@@ -713,7 +729,14 @@ class PaoQaImportWizard(models.TransientModel):
                 'but no data rows were found.'
             ))
 
-        self.env['pao.qa.import.wizard.line'].create(line_values)
+        # Create preview lines under the same full-company context used
+        # for matching. Their computed fields read partner_id and
+        # candidate_partner_ids, so they must not fall back to the
+        # originally active (possibly single-company) session context.
+        ImportLine = self.env['pao.qa.import.wizard.line'].with_context(
+            allowed_company_ids=user_company_ids,
+        )
+        ImportLine.create(line_values)
 
         self.analyzed = True
 
@@ -741,8 +764,12 @@ class PaoQaImportWizard(models.TransientModel):
         # The preview may contain auditor contacts from any company the
         # current user is authorized for, even if those companies are not
         # active in the session's multi-company switcher.
-        user_company_ids = self.env.user.company_ids.ids
-        self = self.with_context(allowed_company_ids=user_company_ids)
+        user_company_ids = self._get_user_available_company_ids()
+        import_context = dict(
+            self.env.context,
+            allowed_company_ids=user_company_ids,
+        )
+        self = self.with_context(import_context)
 
         if not self.analyzed:
             raise UserError(_('Analyze the Excel file first.'))
@@ -750,7 +777,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.line_ids:
             raise UserError(_('There are no rows to import.'))
 
-        if self.company_id not in self.env.user.company_ids:
+        if self.company_id.id not in user_company_ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
