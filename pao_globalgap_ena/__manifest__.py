@@ -18,6 +18,7 @@
         'wizard/pao_lost_reason_wizard_views.xml',
         'views/pao_ena_solicitud_views.xml',
         'views/pao_ena_dashboard_views.xml',
+        'views/pao_ena_kpi_views.xml',
 
         'wizard/pao_ena_import_wizard_views.xml',
 

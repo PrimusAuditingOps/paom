@@ -1,9 +1,7 @@
 /** @odoo-module **/
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, useState, onMounted } from "@odoo/owl";
-
-const META_ANUAL = 80;
+import { Component, useState, onWillStart } from "@odoo/owl";
 
 class EnaDashboard extends Component {
     static template = "pao_globalgap_ena.EnaDashboard";
@@ -11,9 +9,14 @@ class EnaDashboard extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.user = useService("user");
         this.state = useState({
             loading: true,
             anio: new Date().getFullYear(),
+            anios: [],
+            esAdmin: false,
+            // Meta del año seleccionado (0 = sin meta configurada)
+            meta: 0,
             // Contadores generales
             total: 0,
             realizadas: 0,
@@ -29,12 +32,39 @@ class EnaDashboard extends Component {
             // Por mes
             por_mes: Array(12).fill(0),
         });
-        onMounted(() => this._cargarDatos());
+        onWillStart(async () => {
+            this.state.esAdmin = await this.user.hasGroup("pao_globalgap_ena.group_ena_admin");
+            await this._cargarAnios();
+            await this._cargarDatos();
+        });
+    }
+
+    // ── Años disponibles: los que tienen auditorías o meta, más el actual ──
+    async _cargarAnios() {
+        const anios = new Set([new Date().getFullYear()]);
+        const grupos = await this.orm.readGroup("ena.solicitud", [], ["anio"], ["anio"]);
+        for (const g of grupos) {
+            if (g.anio) anios.add(g.anio);
+        }
+        const metas = await this.orm.searchRead("ena.kpi", [], ["anio"]);
+        for (const m of metas) {
+            if (m.anio) anios.add(m.anio);
+        }
+        this.state.anios = [...anios].sort((a, b) => b - a);
+    }
+
+    async onChangeAnio(ev) {
+        this.state.anio = parseInt(ev.target.value, 10);
+        await this._cargarDatos();
     }
 
     async _cargarDatos() {
         this.state.loading = true;
         const anio = this.state.anio;
+
+        // ── Meta del año ──────────────────────────────────────────────────
+        const kpi = await this.orm.searchRead("ena.kpi", [["anio", "=", anio]], ["meta"], { limit: 1 });
+        this.state.meta = kpi.length ? kpi[0].meta : 0;
 
         // ── Totales por etapa ──────────────────────────────────────────────
         const grupos = await this.orm.readGroup(
@@ -64,6 +94,8 @@ class EnaDashboard extends Component {
             ["alerta_ventana"],
             ["alerta_ventana"]
         );
+        this.state.vencidas = 0;
+        this.state.proximas = 0;
         for (const a of alertas) {
             if (a.alerta_ventana === "vencido")  this.state.vencidas  = a.alerta_ventana_count;
             if (a.alerta_ventana === "proximo")  this.state.proximas  = a.alerta_ventana_count;
@@ -104,7 +136,6 @@ class EnaDashboard extends Component {
         );
         const meses = Array(12).fill(0);
         for (const r of porMes) {
-            
             meses[r.month - 1] += r.month_count;
         }
         this.state.por_mes = meses;
@@ -112,7 +143,8 @@ class EnaDashboard extends Component {
     }
 
     get porcentajeMeta() {
-        return Math.min(100, Math.round((this.state.realizadas / META_ANUAL) * 100));
+        if (!this.state.meta) return 0;
+        return Math.min(100, Math.round((this.state.realizadas / this.state.meta) * 100));
     }
 
     get colorMeta() {
@@ -126,6 +158,10 @@ class EnaDashboard extends Component {
         return Math.max(...this.state.por_mes, 1);
     }
 
+    onClickConfigurarMeta() {
+        this.action.doAction("pao_globalgap_ena.action_ena_kpi");
+    }
+
     // ── Navegación rápida ─────────────────────────────────────────────────
     _irALista(domain_extra) {
         this.action.doAction({
@@ -133,6 +169,7 @@ class EnaDashboard extends Component {
             name: "Auditorías No Anunciadas",
             res_model: "ena.solicitud",
             view_mode: "list,form",
+            views: [[false, "list"], [false, "form"]],
             domain: [["anio", "=", this.state.anio], ...domain_extra],
         });
     }

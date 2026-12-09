@@ -4,6 +4,23 @@
 <t t-name="pao_globalgap_ena.EnaDashboard">
     <div class="ena-dashboard o_action p-3">
 
+        <!-- ── Encabezado con selector de año ──────────────────────────── -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="mb-0">
+                <i class="fa fa-clipboard-check me-2 text-primary"/>
+                Auditorías No Anunciadas — <t t-esc="state.anio"/>
+            </h2>
+            <div class="d-flex align-items-center gap-2">
+                <label for="ena_anio" class="mb-0 text-muted">Año</label>
+                <select id="ena_anio" class="form-select form-select-sm" style="width: auto;"
+                        t-att-disabled="state.loading" t-on-change="onChangeAnio">
+                    <t t-foreach="state.anios" t-as="a" t-key="a">
+                        <option t-att-value="a" t-att-selected="a === state.anio"><t t-esc="a"/></option>
+                    </t>
+                </select>
+            </div>
+        </div>
+
         <!-- Cargando -->
         <div t-if="state.loading" class="text-center py-5">
             <div class="spinner-border text-primary" role="status"/>
@@ -12,22 +29,25 @@
 
         <t t-if="!state.loading">
 
-            <!-- ── Encabezado ──────────────────────────────────────────── -->
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 class="mb-0">
-                    <i class="fa fa-clipboard-check me-2 text-primary"/>
-                    Auditorías No Anunciadas — <t t-esc="state.anio"/>
-                </h2>
-                
+            <!-- ── Sin meta configurada para el año ─────────────────────── -->
+            <div t-if="!state.meta" class="alert alert-warning d-flex justify-content-between align-items-center mb-3">
+                <span>
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    Sin meta configurada para <t t-esc="state.anio"/>.
+                    <t t-esc="state.realizadas"/> auditorías realizadas.
+                </span>
+                <button t-if="state.esAdmin" class="btn btn-sm btn-primary" t-on-click="onClickConfigurarMeta">
+                    Configurar meta
+                </button>
             </div>
 
             <!-- ── Barra de progreso de meta ───────────────────────────── -->
-            <div class="card mb-3 shadow-sm">
+            <div t-if="state.meta" class="card mb-3 shadow-sm">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <strong>Progreso hacia la meta anual</strong>
                         <span class="fw-bold fs-5" t-attf-style="color: {{ colorMeta }}">
-                            <t t-esc="state.realizadas"/> / 80
+                            <t t-esc="state.realizadas"/> / <t t-esc="state.meta"/>
                             (<t t-esc="porcentajeMeta"/>%)
                         </span>
                     </div>
