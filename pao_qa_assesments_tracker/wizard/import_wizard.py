@@ -38,9 +38,9 @@ class PaoQaImportWizard(models.TransientModel):
         default=lambda self: self.env.company,
     )
 
-    allowed_company_ids = fields.Many2many(
+    available_company_ids = fields.Many2many(
         'res.company',
-        compute='_compute_allowed_company_ids',
+        compute='_compute_available_company_ids',
     )
 
     line_ids = fields.One2many(
@@ -61,13 +61,12 @@ class PaoQaImportWizard(models.TransientModel):
     # ---------------------------------------------------------
 
     @api.depends_context('uid')
-    def _compute_allowed_company_ids(self):
-        # env.companies only contains companies enabled in the current
-        # session context. The import wizard must offer every company the
-        # current user is allowed to access.
-        allowed_company_ids = self.env.user.sudo().company_ids.ids
+    def _compute_available_company_ids(self):
+        # Use every company assigned to the current user, not only the
+        # companies currently active in the session.
+        company_ids = self.env.user.company_ids.ids
         for wizard in self:
-            wizard.allowed_company_ids = [(6, 0, allowed_company_ids)]
+            wizard.available_company_ids = [(6, 0, company_ids)]
 
     @api.depends(
         'line_ids',
@@ -383,35 +382,28 @@ class PaoQaImportWizard(models.TransientModel):
 
     @api.model
     def _find_auditor_candidates(self, first_name, last_name, email):
-        """Find matching auditor contacts across all companies.
+        """Find matching auditor contacts in all companies available to the user.
 
-        Only auditor contacts participate in matching, so a non-auditor
-        contact in the selected company cannot block an auditor in another
-        company. Email matching is case-insensitive and supports multiple
-        addresses stored in the contact's email field. Name matching ignores
-        case and punctuation and accepts multi-word surnames.
-
-        Priority:
-        1. A unique match in the selected company.
-        2. A unique match across all companies if no selected-company
-           match exists.
-        3. Otherwise, require manual selection.
+        The import wizard's selected company determines the company of the
+        new QA assessment only. It must not prioritize or restrict auditor
+        matching. The search is performed as the current user and with all
+        companies assigned to that user in the allowed_company_ids context.
         """
-        all_company_ids = self.env['res.company'].sudo().search([]).ids
-        Partner = self.env['res.partner'].sudo().with_context(
+        user_company_ids = self.env.user.company_ids.ids
+        Partner = self.env['res.partner'].with_context(
             active_test=False,
-            allowed_company_ids=all_company_ids,
+            allowed_company_ids=user_company_ids,
         )
 
         if not email:
-            return Partner.browse(), Partner.browse()
+            return Partner.browse()
 
         imported_emails = self._extract_email_addresses(email)
         if not imported_emails:
-            return Partner.browse(), Partner.browse()
+            return Partner.browse()
 
-        # Build an OR domain so one or several addresses from the Excel cell
-        # can match one or several addresses stored in res.partner.email.
+        # Search only auditor contacts. A non-auditor with the same email
+        # must never suppress a valid auditor match.
         email_domain = [('ado_is_auditor', '=', True)]
         email_list = sorted(imported_emails)
         if len(email_list) > 1:
@@ -439,11 +431,7 @@ class PaoQaImportWizard(models.TransientModel):
             ):
                 matches |= partner
 
-        selected_company_matches = matches.filtered(
-            lambda partner: partner.company_id.id == self.company_id.id
-        )
-
-        return matches, selected_company_matches
+        return matches
 
     # ---------------------------------------------------------
     # STATUS
@@ -609,24 +597,17 @@ class PaoQaImportWizard(models.TransientModel):
                     values['priority'],
                 )
 
-                candidates, selected_company_candidates = (
-                    self._find_auditor_candidates(
-                        first_name,
-                        last_name,
-                        email,
-                    )
+                candidates = self._find_auditor_candidates(
+                    first_name,
+                    last_name,
+                    email,
                 )
 
-                partner = False
-
-                if len(selected_company_candidates) == 1:
-                    partner = selected_company_candidates
-
-                elif (
-                    len(selected_company_candidates) == 0
-                    and len(candidates) == 1
-                ):
-                    partner = candidates
+                # Automatically assign only when exactly one auditor match
+                # exists across all companies available to this user.
+                # Multiple matches always require an explicit user choice,
+                # regardless of the import wizard's selected company.
+                partner = candidates if len(candidates) == 1 else False
 
                 line_values.append({
                     'wizard_id': self.id,
