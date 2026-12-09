@@ -585,13 +585,7 @@ msgstr "Variantes de producto"
 #. module: pao_expenses_portal
 #: model:ir.model,name:pao_expenses_portal.model_purchase_order
 #: model:ir.model.fields,field_description:pao_expenses_portal.field_hr_expense_sheet__purchase_order
-#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expense_reports_view
 msgid "Purchase Order"
-msgstr "Orden de compra"
-
-#. module: pao_expenses_portal
-#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expenses_details_view
-msgid "Purchase order"
 msgstr "Orden de compra"
 
 #. module: pao_expenses_portal
@@ -940,3 +934,24 @@ msgstr ""
 #, python-format
 msgid "{} expense(s) uploaded successfully. Total amount: ${:,.2f}"
 msgstr "{} gasto(s) importado(s) correctamente. Importe total: ${:,.2f}"
+
+#. module: pao_expenses_portal
+#: model:ir.model.fields,field_description:pao_expenses_portal.field_hr_expense_sheet__purchase_order_ids
+#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expense_reports_view
+msgid "Purchase Orders"
+msgstr "Órdenes de compra"
+
+#. module: pao_expenses_portal
+#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expenses_details_view
+msgid "Purchase orders"
+msgstr "Órdenes de compra"
+
+#. module: pao_expenses_portal
+#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expenses_details_view
+msgid "Search purchase order..."
+msgstr "Buscar orden de compra..."
+
+#. module: pao_expenses_portal
+#: model_terms:ir.ui.view,arch_db:pao_expenses_portal.my_expenses_details_view
+msgid "No purchase orders available."
+msgstr "No hay órdenes de compra disponibles."

@@ -26,7 +26,7 @@
                 <field name="from_external_auditor" invisible="1"/>
                 <field name="country_code" invisible="1"/>
                 <field name="partner_id" widget="many2one_avatar_user" readonly="state != 'draft'" invisible="not partner_id"/>
-                <field name="purchase_order_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                <field name="purchase_order_ids" widget="many2many_tags" readonly="state != 'draft'" invisible="not partner_id" domain="[('partner_id', '=', partner_id)]" options="{'no_create': True}"/>
             </xpath>
             <xpath expr="//button[@name='action_submit_sheet']" position="attributes">
                 <attribute name="invisible">state != 'draft' or from_external_auditor</attribute>
