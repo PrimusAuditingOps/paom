@@ -65,9 +65,9 @@ class PaoQaImportWizard(models.TransientModel):
         # env.companies only contains companies enabled in the current
         # session context. The import wizard must offer every company the
         # current user is allowed to access.
-        allowed = self.env.user.company_ids
+        allowed_company_ids = self.env.user.sudo().company_ids.ids
         for wizard in self:
-            wizard.allowed_company_ids = allowed
+            wizard.allowed_company_ids = [(6, 0, allowed_company_ids)]
 
     @api.depends(
         'line_ids',

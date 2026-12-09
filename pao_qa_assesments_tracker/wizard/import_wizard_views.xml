@@ -11,7 +11,7 @@
                     <group>
                         <field name="file" filename="filename" invisible="analyzed"/>
                         <field name="filename" invisible="1"/>
-                        <field name="company_id" domain="[('id', 'in', allowed_company_ids)]" readonly="analyzed"/>
+                        <field name="company_id" domain="[('id', 'in', allowed_company_ids)]" context="{'allowed_company_ids': allowed_company_ids}" options="{'no_create': True, 'no_create_edit': True}" readonly="analyzed"/>
                     </group>
                 </group>
                 <group string="Import Summary" invisible="not analyzed">
