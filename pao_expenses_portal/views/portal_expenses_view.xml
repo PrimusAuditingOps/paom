@@ -71,11 +71,13 @@
                 </thead>
                 <t t-foreach="expense_reports" t-as="report">
                     <tr>
-                        <td style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
-                            <span t-field="report.name"/>
-                        </td>
-                        <td style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
-                            <span t-esc="', '.join(report.purchase_order_ids.mapped('name'))"/>
+                        <td>
+                            <t t-if="report.purchase_order_ids">
+                                <t t-foreach="report.purchase_order_ids" t-as="purchase_order">
+                                    <a t-att-href="'/my/purchase/' + str(purchase_order.id)" class="d-block" t-esc="purchase_order.name"/>
+                                </t>
+                            </t>
+                            <span t-if="not report.purchase_order_ids" class="text-muted">-</span>
                         </td>
                         <td class="text-end" style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
                             <span t-field="report.total_amount"/>
@@ -188,33 +190,22 @@
                             <span name="report_summary" t-field="report.name" t-if="not new_report and not submittable"/>
                         </div>
                     </div>
-                    <input type="hidden" name="purchase_order_selector" value="1" t-if="new_report or submittable"/>
                     <div class="mb-3 row">
-                        <label class="fw-bold col-sm-2 col-form-label pt-0">Purchase orders</label>
+                        <label for="report_purchase_order_ids" class="fw-bold col-sm-2 col-form-label pt-0" t-if="new_report or submittable or (report and report.purchase_order_ids)">Purchase Orders</label>
                         <div class="col-sm-10">
-                            <t t-if="new_report or submittable">
-                                <div t-if="purchase_orders" style="max-width: 26rem;">
-                                    <input type="search" id="purchase_order_search" class="form-control form-control-sm mb-2" placeholder="Search purchase order..." autocomplete="off"/>
-                                    <div class="border rounded p-2 overflow-auto" style="max-height: 12rem;">
-                                        <t t-foreach="purchase_orders" t-as="order">
-                                            <div class="form-check purchase-order-option">
-                                                <input type="checkbox" class="form-check-input" name="purchase_order_ids" t-att-id="'purchase_order_%s' % order.id" t-att-value="order.id" t-att-checked="'checked' if order in selected_orders else None"/>
-                                                <label class="form-check-label" t-att-for="'purchase_order_%s' % order.id">
-                                                    <span t-esc="order.name"/>
-                                                    <small class="text-muted ms-2" t-if="order.partner_ref" t-esc="order.partner_ref"/>
-                                                </label>
-                                            </div>
-                                        </t>
-                                    </div>
-                                </div>
-                                <span class="text-muted" t-if="not purchase_orders">No purchase orders available.</span>
+                            <select name="report_purchase_order_ids" id="report_purchase_order_ids" class="form-select" multiple="multiple" size="5" t-if="new_report or submittable">
+                                <t t-foreach="purchase_orders_account" t-as="order">
+                                    <option t-att-value="order.id" t-att-selected="(report and order in report.purchase_order_ids) or (purchase_order_redirect and int(purchase_order_redirect) == order.id)">
+                                        <t t-esc="order.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                            <small class="form-text text-muted" t-if="new_report or submittable">You can select multiple Purchase Orders. Use Ctrl (Windows) or Command (Mac) to select more than one.</small>
+                            <t t-if="not new_report and not submittable and report.purchase_order_ids">
+                                <t t-foreach="report.purchase_order_ids" t-as="purchase_order">
+                                    <a t-att-href="'/my/purchase/' + str(purchase_order.id)" class="d-block" t-esc="purchase_order.name"/>
+                                </t>
                             </t>
-
-                            <div t-if="selected_orders and not new_report" class="mt-1">
-                                <a t-foreach="selected_orders" t-as="order" class="me-3" t-att-href="'/my/purchase/%s' % order.id">
-                                    <t t-esc="order.name"/>
-                                </a>
-                            </div>
                         </div>
                     </div>
                     <div class="mb-3 row d-none">

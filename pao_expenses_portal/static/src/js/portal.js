@@ -1,7 +1,7 @@
 function init() {
     console.log("Expense Portal JS Loaded");
     // my_expenses_details_view
-    initPurchaseOrderFilter();
+    initPurchaseOrderSelector();
     initDisableSubmitButton();
     initExpenseModalListeners();
     initDeleteReport();
@@ -20,27 +20,21 @@ if (document.readyState === 'loading') {
     init();
 }
 
-function initPurchaseOrderFilter() {
-    const search = document.getElementById('purchase_order_search');
+function initPurchaseOrderSelector() {
+    const purchaseField = document.getElementById('report_purchase_order');
 
-    if (!search) {
+    if (!purchaseField) {
         return;
     }
 
-    search.addEventListener('input', function () {
-        const term = this.value.trim().toLowerCase();
+    purchaseField.addEventListener('change', function () {
+        const redirectButton = document.getElementById('purchase_redirect');
 
-        document.querySelectorAll('.purchase-order-option').forEach(option => {
-            const text = option.textContent.toLowerCase();
-            option.classList.toggle('d-none', !text.includes(term));
-        });
-    });
-
-    // Enter in the search box must not submit the report
-    search.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
+        if (!redirectButton) {
+            return;
         }
+
+        redirectButton.href = '/my/purchase/' + this.value;
     });
 }
 
