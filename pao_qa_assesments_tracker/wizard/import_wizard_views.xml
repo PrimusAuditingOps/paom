@@ -43,11 +43,11 @@
                         <field name="notes" optional="hide"/>
                         <field name="ops_notes" optional="hide"/>
                         <field name="error_message" readonly="1"/>
-                        <field name="warning_message" readonly="1" optional="hide"/>
+                        <field name="warning_message" readonly="1" optional="show"/>
                         <field name="skipped" column_invisible="1"/>
                         <field name="status_error" column_invisible="1"/>
                         <field name="date_parse_error" column_invisible="1"/>
-                        <field name="candidate_partner_ids" column_invisible="1"/>
+                        <field name="candidate_partner_ids" column_invisible="1" context="{'allowed_company_ids': parent.available_company_ids}"/>
                     </tree>
                 </field>
                 <div class="alert alert-info" role="alert" invisible="not analyzed"> Edit the cells directly in the table. Changes remain in this import window; there is no separate detail popup to save or discard. Use the column selector to show optional fields such as Auditor, Assessor, Notes and Ops Notes. </div>

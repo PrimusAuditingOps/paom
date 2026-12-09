@@ -468,6 +468,13 @@ class PaoQaImportWizard(models.TransientModel):
     def action_analyze(self):
         self.ensure_one()
 
+        # Odoo's active allowed_company_ids context can contain only the
+        # companies currently enabled in the multi-company switcher. For this
+        # wizard, use every company assigned to the user. This does not grant
+        # additional access: it only restores the user's full company access.
+        user_company_ids = self.env.user.company_ids.ids
+        self = self.with_context(allowed_company_ids=user_company_ids)
+
         if not self.file:
             raise UserError(_('Please upload an Excel file.'))
 
@@ -716,6 +723,12 @@ class PaoQaImportWizard(models.TransientModel):
             'res_id': self.id,
             'view_mode': 'form',
             'target': 'new',
+            # Keep the full set of companies available while the preview
+            # and its related auditor contacts are displayed in the client.
+            'context': dict(
+                self.env.context,
+                allowed_company_ids=user_company_ids,
+            ),
         }
 
     # ---------------------------------------------------------
@@ -724,6 +737,12 @@ class PaoQaImportWizard(models.TransientModel):
 
     def action_import(self):
         self.ensure_one()
+
+        # The preview may contain auditor contacts from any company the
+        # current user is authorized for, even if those companies are not
+        # active in the session's multi-company switcher.
+        user_company_ids = self.env.user.company_ids.ids
+        self = self.with_context(allowed_company_ids=user_company_ids)
 
         if not self.analyzed:
             raise UserError(_('Analyze the Excel file first.'))
