@@ -1,0 +1,1426 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pao_qa_assesments_tracker
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 18:36+0000\n"
+"PO-Revision-Date: 2026-12-09 18:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: Español (México)\n"
+"Language: es_MX\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"%s assessment records were imported successfully. %s rows were ignored."
+msgstr ""
+"Se importaron correctamente %s registros de Assessment. Se omitieron %s filas."
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_kanban
+msgid "<span>Assessment Date: </span>"
+msgstr ""
+"<span>Fecha de Assessment: </span>"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_kanban
+msgid "<span>Responsible: </span>"
+msgstr ""
+"<span>Responsable: </span>"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "A completed assessment requires an actual assessment date."
+msgstr ""
+"Un Assessment completado requiere una fecha real de Assessment."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "A country is required for sheet \"%s\", row %s."
+msgstr ""
+"Se requiere un país en la hoja \"%s\", fila %s."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_needaction
+msgid "Action Needed"
+msgstr ""
+"Requiere acción"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_ids
+msgid "Activities"
+msgstr ""
+"Actividades"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+"Decoración de excepción de actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_state
+msgid "Activity State"
+msgstr ""
+"Estado de la actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+"Icono del tipo de actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__assessment_date
+msgid "Actual completion date; required to mark completed."
+msgstr ""
+"Fecha real de finalización; obligatoria para marcar como completado."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "An Auditor contact is required for this assessment status."
+msgstr ""
+"Se requiere un contacto de Auditor para este estado del Assessment."
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Analyze File"
+msgstr ""
+"Analizar archivo"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Analyze the Excel file first."
+msgstr ""
+"Primero analiza el archivo de Excel."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__analyzed
+msgid "Analyzed"
+msgstr ""
+"Analizado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__assessment_date
+msgid "Assessment Date"
+msgstr ""
+"Fecha de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__qa_history_ids
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_partner_form_qa
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Assessment History"
+msgstr ""
+"Historial de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_assessment_priority
+msgid "Assessment Priorities"
+msgstr ""
+"Prioridades de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_assessment_scheme
+msgid "Assessment Schemes"
+msgstr ""
+"Esquemas de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__assessment_scope
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__assessment_scope_id
+msgid "Assessment Scope"
+msgstr ""
+"Alcance de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Assessment Scope must be selected from the catalog."
+msgstr ""
+"El alcance de Assessment debe seleccionarse del catálogo."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_assessment_scope
+msgid "Assessment Scopes"
+msgstr ""
+"Alcances de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_partner_form_qa
+msgid "Assessment Settings"
+msgstr ""
+"Configuración de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__assessment_type
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__assessment_type_id
+msgid "Assessment Type"
+msgstr ""
+"Tipo de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Assessment Type must be selected from the catalog."
+msgstr ""
+"El tipo de Assessment debe seleccionarse del catálogo."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_assessment_type
+msgid "Assessment Types"
+msgstr ""
+"Tipos de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid ""
+"Assessment automatically scheduled from Purchase Order "
+"<b>%s</b>.<br/>Assessment date set to <b>%s</b>."
+msgstr ""
+"Assessment programado automáticamente a partir de la orden de compra <b>%s</b>.<br/>La fecha de Assessment se estableció en <b>%s</b>."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "Assessment completed."
+msgstr ""
+"Assessment completado."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid ""
+"Assessment date automatically updated from Purchase Order <b>%s</b>.<br/>New"
+" assessment date: <b>%s</b>."
+msgstr ""
+"La fecha de Assessment se actualizó automáticamente a partir de la orden de compra <b>%s</b>.<br/>Nueva fecha de Assessment: <b>%s</b>."
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Assessment notes..."
+msgstr ""
+"Notas del Assessment..."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid ""
+"Assessment scheduling reverted because Purchase Order <b>%s</b> is no longer"
+" confirmed or has no service start date.<br/>Status changed to <b>Not "
+"Scheduled</b> and assessment date cleared."
+msgstr ""
+"Se revirtió la programación del Assessment porque la orden de compra <b>%s</b> ya no está confirmada o no tiene fecha de inicio del servicio.<br/>El estado cambió a <b>No programado</b> y se borró la fecha de Assessment."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__assessor
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__assessor
+msgid "Assessor"
+msgstr ""
+"Evaluador"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+"Cantidad de archivos adjuntos"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__partner_id
+msgid "Auditor"
+msgstr ""
+"Auditor"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__partner_id
+msgid "Auditor Contact"
+msgstr ""
+"Contacto del Auditor"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__source__cron
+msgid "Automatic"
+msgstr ""
+"Automático"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__available_company_ids
+msgid "Available Company"
+msgstr ""
+"Empresa disponible"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__next_evaluation_date
+msgid ""
+"Calculated from the assessment date and the auditor's evaluation interval. "
+"QA can manually modify this date."
+msgstr ""
+"Se calcula a partir de la fecha de Assessment y del intervalo de evaluación del Auditor. QA puede modificar esta fecha manualmente."
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Cancel"
+msgstr ""
+"Cancelar"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__company_id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__company_id
+msgid "Company"
+msgstr ""
+"Empresa"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Complete"
+msgstr ""
+"Completar"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__state__completed
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_import_wizard_line__state__completed
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_search
+msgid "Completed"
+msgstr ""
+"Completado"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "Completed assessments cannot be modified. Revert the status first."
+msgstr ""
+"Los Assessments completados no se pueden modificar. Primero revierte su estado."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Completed assessments must have an assessment date."
+msgstr ""
+"Los Assessments completados deben tener una fecha de Assessment."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_configuration
+msgid "Configuration"
+msgstr ""
+"Configuración"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__res_partner__qa_auditor_type__continuing
+msgid "Continuing"
+msgstr ""
+"Continuo"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__country_id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__country_id
+#, python-format
+msgid "Country"
+msgstr ""
+"País"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"Country is required. Select a country or an auditor contact that has a "
+"country assigned."
+msgstr ""
+"El país es obligatorio. Selecciona un país o un contacto de Auditor que tenga un país asignado."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__create_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__create_uid
+msgid "Created by"
+msgstr ""
+"Creado por"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__create_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__create_date
+msgid "Created on"
+msgstr ""
+"Creado el"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__current_indicator
+msgid "Current Indicator"
+msgstr ""
+"Indicador actual"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__current_indicator__current
+msgid "Currently Viewing"
+msgstr ""
+"Viendo actualmente"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__assessment_date
+msgid "Date"
+msgstr ""
+"Fecha"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__date_parse_error
+msgid "Date Parse Error"
+msgstr ""
+"Error al interpretar la fecha"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__display_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__display_name
+msgid "Display Name"
+msgstr ""
+"Nombre mostrado"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__email
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__email
+#, python-format
+msgid "Email"
+msgstr ""
+"Correo electrónico"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Email is required."
+msgstr ""
+"El correo electrónico es obligatorio."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__error_message
+msgid "Error Message"
+msgstr ""
+"Mensaje de error"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__error_rows
+msgid "Error Rows"
+msgstr ""
+"Filas con errores"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__file
+msgid "Excel File"
+msgstr ""
+"Archivo de Excel"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__excel_row
+msgid "Excel Row"
+msgstr ""
+"Fila de Excel"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__filename
+msgid "Filename"
+msgstr ""
+"Nombre del archivo"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__first_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__first_name
+#, python-format
+msgid "First Name"
+msgstr ""
+"Nombre"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "First Name is required."
+msgstr ""
+"El nombre es obligatorio."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__res_partner__qa_auditor_type__first_time
+msgid "First Time"
+msgstr ""
+"Primera vez"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_follower_ids
+msgid "Followers"
+msgstr ""
+"Seguidores"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+"Seguidores (contactos)"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+"Icono de Font Awesome, por ejemplo: fa-tasks"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_search
+msgid "Group By"
+msgstr ""
+"Agrupar por"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__has_message
+msgid "Has Message"
+msgstr ""
+"Tiene mensajes"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__id
+msgid "ID"
+msgstr ""
+"ID"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_exception_icon
+msgid "Icon"
+msgstr ""
+"Icono"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+"Icono para indicar una actividad de excepción."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+"Si está marcado, los mensajes nuevos requieren tu atención."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_error
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+"Si está marcado, algunos mensajes tienen un error de entrega."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Ignored: row marked \"Moved to 2026 tab\"."
+msgstr ""
+"Omitido: fila marcada como \"Moved to 2026 tab\"."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_import
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Import Assessments"
+msgstr ""
+"Importar Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_import
+msgid "Import Historical Assessments"
+msgstr ""
+"Importar Assessments históricos"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__line_ids
+msgid "Import Preview"
+msgstr ""
+"Vista previa de importación"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Import QA Assessments"
+msgstr ""
+"Importar QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Import Summary"
+msgstr ""
+"Resumen de importación"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Import completed"
+msgstr ""
+"Importación completada"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__importable_rows
+msgid "Importable Rows"
+msgstr ""
+"Filas importables"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__source__import
+msgid "Imported"
+msgstr ""
+"Importado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_catalog_mixin__internal_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__internal_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__internal_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__internal_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__internal_name
+msgid "Internal Name"
+msgstr ""
+"Nombre interno"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_interval_years
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_interval_years
+msgid "Interval (Years)"
+msgstr ""
+"Intervalo (años)"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_is_follower
+msgid "Is Follower"
+msgstr ""
+"Es seguidor"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_last_assessment_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_last_assessment_date
+msgid "Last Completed QA Assessment"
+msgstr ""
+"Último QA Assessment completado"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__last_name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__last_name
+#, python-format
+msgid "Last Name"
+msgstr ""
+"Apellido"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Last Name is required."
+msgstr ""
+"El apellido es obligatorio."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__write_uid
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+"Última actualización por"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__write_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__write_date
+msgid "Last Updated on"
+msgstr ""
+"Última actualización el"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__source__manual
+msgid "Manual"
+msgstr ""
+"Manual"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__candidate_partner_ids
+msgid "Matching Auditors"
+msgstr ""
+"Auditores coincidentes"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+"Error en la entrega del mensaje"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_ids
+msgid "Messages"
+msgstr ""
+"Mensajes"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Multiple auditor contacts match this row. Select the correct contact."
+msgstr ""
+"Varios contactos de Auditor coinciden con esta fila. Selecciona el contacto correcto."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+"Fecha límite de mi actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_catalog_mixin__name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_priority__name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scheme__name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_scope__name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessment_type__name
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__name
+msgid "Name"
+msgstr ""
+"Nombre"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "New QA assessment due"
+msgstr ""
+"Nuevo QA Assessment pendiente"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+"Próximo evento del calendario de actividades"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+"Fecha límite de la próxima actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+"Resumen de la próxima actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+"Tipo de la próxima actividad"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_partner_form_qa
+msgid "Next Assessment"
+msgstr ""
+"Próximo Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__next_evaluation_date
+msgid "Next Evaluation Date"
+msgstr ""
+"Próxima fecha de evaluación"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_next_assessment_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_next_assessment_date
+msgid "Next QA Assessment Date"
+msgstr ""
+"Próxima fecha de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"No matching auditor contact was found. The assessment can be imported "
+"without a contact."
+msgstr ""
+"No se encontró ningún contacto de Auditor coincidente. El Assessment se puede importar sin un contacto."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"No sheets with the required QA Assessments structure were found in this "
+"workbook."
+msgstr ""
+"No se encontraron hojas con la estructura requerida de QA Assessments en este libro de Excel."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__state__not_scheduled
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_import_wizard_line__state__not_scheduled
+msgid "Not Scheduled"
+msgstr ""
+"No programado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__notes
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__notes
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Notes"
+msgstr ""
+"Notas"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_partner_form_qa
+msgid "Notifications"
+msgstr ""
+"Notificaciones"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+"Número de acciones"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+"Número de errores"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+"Número de mensajes que requieren acción"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+"Número de mensajes con error de entrega"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "Only contacts marked as auditors can have QA assessments."
+msgstr ""
+"Solo los contactos marcados como Auditores pueden tener QA Assessments."
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Operational notes..."
+msgstr ""
+"Notas operativas..."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__ops_notes
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__ops_notes
+msgid "Ops Notes"
+msgstr ""
+"Notas operativas"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_search
+msgid "Pending"
+msgstr ""
+"Pendiente"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__state__pending_report
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_import_wizard_line__state__pending_report
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Pending Report"
+msgstr ""
+"Informe pendiente"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/res_partner.py:0
+#, python-format
+msgid "Please enter the manual next assessment date."
+msgstr ""
+"Introduce la próxima fecha de Assessment manual."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Please select a company."
+msgstr ""
+"Selecciona una empresa."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Please upload an Excel file."
+msgstr ""
+"Carga un archivo de Excel."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__priority
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__priority_id
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_assessment_priority
+msgid "Priority"
+msgstr ""
+"Prioridad"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "Priority must be selected from the catalog."
+msgstr ""
+"La prioridad debe seleccionarse del catálogo."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_purchase_order
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__purchase_order_id
+msgid "Purchase Order"
+msgstr "Orden de compra"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr "Línea de orden de compra"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_root
+msgid "QA Assesments"
+msgstr ""
+"QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessments
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+#, python-format
+msgid "QA Assessment"
+msgstr ""
+"QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessment_catalog_mixin
+msgid "QA Assessment Catalog Mixin"
+msgstr ""
+"Mixin del catálogo de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:res.groups,name:pao_qa_assesments_tracker.group_qa_manager
+msgid "QA Assessment Manager"
+msgstr ""
+"Responsable de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessment_priority
+msgid "QA Assessment Priority"
+msgstr ""
+"Prioridad de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessment_scope
+msgid "QA Assessment Scope"
+msgstr ""
+"Alcance de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessment_type
+msgid "QA Assessment Type"
+msgstr ""
+"Tipo de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:res.groups,name:pao_qa_assesments_tracker.group_qa_user
+msgid "QA Assessment User"
+msgstr ""
+"Usuario de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_assessment_scheme
+msgid "QA Assessment scheme"
+msgstr ""
+"Esquema de QA Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.act_window,name:pao_qa_assesments_tracker.action_qa_assessments
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_assessment_ids
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_assessment_ids
+#: model:ir.module.category,name:pao_qa_assesments_tracker.module_category_qa
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_assessments
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_partner_form_qa
+msgid "QA Assessments"
+msgstr ""
+"QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_import_wizard_line
+msgid "QA Assessments Import Preview Line"
+msgstr ""
+"Línea de vista previa de importación de QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model,name:pao_qa_assesments_tracker.model_pao_qa_import_wizard
+msgid "QA Assessments Import Wizard"
+msgstr ""
+"Asistente de importación de QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_auditor_type
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_auditor_type
+msgid "QA Auditor Type"
+msgstr ""
+"Tipo de Auditor de QA"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_follower_user_ids
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_follower_user_ids
+msgid "QA Notification Users"
+msgstr ""
+"Usuarios de notificación de QA"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_responsible_id
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_responsible_id
+msgid "QA Responsible"
+msgstr ""
+"Responsable de QA"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "QA assessment generated automatically. Next evaluation date: %s"
+msgstr ""
+"QA Assessment generado automáticamente. Próxima fecha de evaluación: %s"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "QA assessment target date: %s"
+msgstr ""
+"Fecha objetivo del QA Assessment: %s"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.actions.server,name:pao_qa_assesments_tracker.ir_cron_qa_assessment_ir_actions_server
+msgid "QA: Generate upcoming assessments"
+msgstr ""
+"QA: generar Assessments próximos"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_assessment_count
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_assessment_count
+msgid "Qa Assessment Count"
+msgstr ""
+"Cantidad de QA Assessments"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__rating_ids
+msgid "Ratings"
+msgstr ""
+"Calificaciones"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_import_wizard_form
+msgid "Records Preview"
+msgstr ""
+"Vista previa de registros"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Reopen"
+msgstr ""
+"Reabrir"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__responsible_id
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_search
+msgid "Responsible"
+msgstr ""
+"Responsable"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_user_id
+msgid "Responsible User"
+msgstr ""
+"Usuario responsable"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+"Error en la entrega de SMS"
+
+#. module: pao_qa_assesments_tracker
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_form
+msgid "Schedule"
+msgstr ""
+"Programar"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_assessments__state__scheduled
+#: model:ir.model.fields.selection,name:pao_qa_assesments_tracker.selection__pao_qa_import_wizard_line__state__scheduled
+msgid "Scheduled"
+msgstr ""
+"Programado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__scheme
+msgid "Scheme"
+msgstr ""
+"Esquema"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_assessment_scope
+msgid "Scope"
+msgstr ""
+"Alcance"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_use_manual_next_date
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_use_manual_next_date
+msgid "Set Next Assessment Date Manually"
+msgstr ""
+"Establecer manualmente la próxima fecha de Assessment"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__sheet_name
+msgid "Sheet"
+msgstr ""
+"Hoja"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__skipped
+msgid "Skipped"
+msgstr ""
+"Omitido"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__skipped_rows
+msgid "Skipped Rows"
+msgstr ""
+"Filas omitidas"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__source
+msgid "Source"
+msgstr ""
+"Origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_assessment_scope
+msgid "Source Assessment Scope"
+msgstr ""
+"Alcance de Assessment de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_assessment_type
+msgid "Source Assessment Type"
+msgstr ""
+"Tipo de Assessment de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_country
+msgid "Source Country"
+msgstr ""
+"País de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_date
+msgid "Source Date"
+msgstr ""
+"Fecha de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_priority
+msgid "Source Priority"
+msgstr ""
+"Prioridad de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__tracker_year
+msgid "Source Sheet"
+msgstr ""
+"Hoja de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__source_status
+msgid "Source Status"
+msgstr ""
+"Estado de origen"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__state
+msgid "State"
+msgstr ""
+"Estado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__state
+#: model_terms:ir.ui.view,arch_db:pao_qa_assesments_tracker.view_qa_assessment_search
+msgid "Status"
+msgstr ""
+"Estado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__status_error
+msgid "Status Error"
+msgstr ""
+"Error de estado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Estado según las actividades\n"
+"Vencida: la fecha límite ya pasó\n"
+"Hoy: la fecha de la actividad es hoy\n"
+"Planificada: actividades futuras."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__target_date
+msgid "Target Date"
+msgstr ""
+"Fecha objetivo"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/res_partner.py:0
+#, python-format
+msgid "The QA assessment interval must be greater than zero."
+msgstr ""
+"El intervalo del QA Assessment debe ser mayor que cero."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"The import cannot continue. Please fix these rows:\n"
+"\n"
+"%s"
+msgstr ""
+"No se puede continuar con la importación. Corrige las siguientes filas:\n"
+"\n"
+"%s"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.constraint,message:pao_qa_assesments_tracker.constraint_pao_qa_assessment_priority_internal_name_unique
+#: model:ir.model.constraint,message:pao_qa_assesments_tracker.constraint_pao_qa_assessment_scheme_internal_name_unique
+#: model:ir.model.constraint,message:pao_qa_assesments_tracker.constraint_pao_qa_assessment_scope_internal_name_unique
+#: model:ir.model.constraint,message:pao_qa_assesments_tracker.constraint_pao_qa_assessment_type_internal_name_unique
+msgid "The internal name must be unique."
+msgstr ""
+"El nombre interno debe ser único."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"The original Date value \"%s\" could not be interpreted. Enter a valid date."
+msgstr ""
+"No se pudo interpretar el valor original de Date \"%s\". Introduce una fecha válida."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "The original Status value \"%s\" is not recognized. Select a valid status."
+msgstr ""
+"No se reconoce el valor original de Status \"%s\". Selecciona un estado válido."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"The selected contact in sheet \"%s\", row %s is no longer marked as an "
+"auditor."
+msgstr ""
+"El contacto seleccionado en la hoja \"%s\", fila %s, ya no está marcado como Auditor."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "The selected contact is not marked as an auditor."
+msgstr ""
+"El contacto seleccionado no está marcado como Auditor."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "The uploaded file could not be read as an Excel workbook."
+msgstr ""
+"No se pudo leer el archivo cargado como libro de Excel."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid ""
+"The workbook contains valid sheet structures, but no data rows were found."
+msgstr ""
+"El libro de Excel contiene hojas con estructuras válidas, pero no se encontraron filas con datos."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "There are no records to import."
+msgstr ""
+"No hay registros para importar."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "There are no rows to import."
+msgstr ""
+"No hay filas para importar."
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard__total_rows
+msgid "Total Rows"
+msgstr ""
+"Total de filas"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__tracker_year
+msgid "Tracker Year"
+msgstr ""
+"Año del tracker"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.ui.menu,name:pao_qa_assesments_tracker.menu_qa_assessment_type
+msgid "Type"
+msgstr ""
+"Tipo"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+"Tipo de actividad de excepción del registro."
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid "Unscheduled"
+msgstr ""
+"Sin programar"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_partner__qa_use_custom_interval
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_res_users__qa_use_custom_interval
+msgid "Use Custom Interval"
+msgstr ""
+"Usar intervalo personalizado"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__warning_message
+msgid "Warning Message"
+msgstr ""
+"Mensaje de advertencia"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_assessments__website_message_ids
+msgid "Website Messages"
+msgstr ""
+"Mensajes del sitio web"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,help:pao_qa_assesments_tracker.field_pao_qa_assessments__website_message_ids
+msgid "Website communication history"
+msgstr ""
+"Historial de comunicaciones del sitio web"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/models/qa_assessment.py:0
+#, python-format
+msgid ""
+"When no Auditor contact is selected, the following fields are required: %s"
+msgstr ""
+"Cuando no se selecciona un contacto de Auditor, los siguientes campos son obligatorios: %s"
+
+#. module: pao_qa_assesments_tracker
+#: model:ir.model.fields,field_description:pao_qa_assesments_tracker.field_pao_qa_import_wizard_line__wizard_id
+msgid "Wizard"
+msgstr ""
+"Asistente"
+
+#. module: pao_qa_assesments_tracker
+#. odoo-python
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#: code:addons/pao_qa_assesments_tracker/wizard/import_wizard.py:0
+#, python-format
+msgid "You do not have access to the selected company."
+msgstr ""
+"No tienes acceso a la empresa seleccionada."

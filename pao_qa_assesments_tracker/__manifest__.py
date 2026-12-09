@@ -1,5 +1,5 @@
 {
-    'name': 'QA Assesments',
+    'name': 'QA Assessments',
     'version': '17.0.1.0.0',
     'author': 'Manuel Uzueta Gil',
     'summary': 'QA assessment scheduling and history',
