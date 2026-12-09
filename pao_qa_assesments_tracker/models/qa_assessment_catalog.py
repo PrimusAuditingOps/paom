@@ -18,6 +18,8 @@ class PaoQaAssessmentCatalogMixin(models.AbstractModel):
         store=True,
         readonly=True,
     )
+    
+    active = fields.Boolean(string="Active", default=True)
 
     @api.depends('name')
     def _compute_internal_name(self):
