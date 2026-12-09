@@ -1,6 +1,6 @@
 {
     "name": "PAO Expenses Portal",
-    "version": "1.1",
+    "version": "17.0.0.1.1",
     "author": "Manuel Uzueta Gil",
     "category": "",
     "website": "",
