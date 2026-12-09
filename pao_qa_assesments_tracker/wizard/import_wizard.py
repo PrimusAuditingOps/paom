@@ -57,26 +57,15 @@ class PaoQaImportWizard(models.TransientModel):
     error_rows = fields.Integer(compute='_compute_totals')
 
     # ---------------------------------------------------------
-    # USER COMPANY ACCESS
-    # ---------------------------------------------------------
-
-    def _get_user_available_company_ids(self):
-        """Return every company assigned to the current user.
-
-        Read the user's company assignment independently from the active
-        multi-company switcher. Contact searches still run as the current
-        user; this method does not grant additional access.
-        """
-        user = self.env['res.users'].sudo().browse(self.env.uid)
-        return user.company_ids.ids
-
-    # ---------------------------------------------------------
     # COMPUTED FIELDS
     # ---------------------------------------------------------
 
-    @api.depends_context('uid')
+    @api.depends_context('uid', 'allowed_company_ids')
     def _compute_available_company_ids(self):
-        company_ids = self._get_user_available_company_ids()
+        # Respect the companies currently active in Odoo's multi-company
+        # selector. This field is also used by the preview's contact fields
+        # to apply the same active-company context.
+        company_ids = self.env.companies.ids
         for wizard in self:
             wizard.available_company_ids = [(6, 0, company_ids)]
 
@@ -394,16 +383,15 @@ class PaoQaImportWizard(models.TransientModel):
 
     @api.model
     def _find_auditor_candidates(self, first_name, last_name, email):
-        """Find matching auditor contacts in all companies available to the user.
+        """Find matching auditor contacts in currently active companies.
 
-        The import wizard's selected company determines the company of the
-        new QA assessment only. It must not prioritize or restrict auditor
-        matching. The search is performed as the current user and with all
-        companies assigned to that user in the allowed_company_ids context.
+        Contact visibility follows Odoo's active multi-company selector.
+        The wizard's selected target company does not expand or restrict
+        this search. The current user's record rules remain in force.
         """
-        user_company_ids = self._get_user_available_company_ids()
+        active_company_ids = self.env.companies.ids
         Partner = self.env['res.partner'].with_context(
-            allowed_company_ids=user_company_ids,
+            allowed_company_ids=active_company_ids,
             active_test=False,
         )
 
@@ -480,16 +468,9 @@ class PaoQaImportWizard(models.TransientModel):
     def action_analyze(self):
         self.ensure_one()
 
-        # Odoo's active allowed_company_ids context can contain only the
-        # companies currently enabled in the multi-company switcher. For this
-        # wizard, use every company assigned to the user. This does not grant
-        # additional access: it only restores the user's full company access.
-        user_company_ids = self._get_user_available_company_ids()
-        analysis_context = dict(
-            self.env.context,
-            allowed_company_ids=user_company_ids,
-        )
-        self = self.with_context(analysis_context)
+        # Keep the current allowed_company_ids from Odoo's multi-company
+        # selector. Auditor matching must only consider active companies.
+        active_company_ids = self.env.companies.ids
 
         if not self.file:
             raise UserError(_('Please upload an Excel file.'))
@@ -497,7 +478,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.company_id:
             raise UserError(_('Please select a company.'))
 
-        if self.company_id.id not in user_company_ids:
+        if self.company_id.id not in self.env.user.company_ids.ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
@@ -627,7 +608,7 @@ class PaoQaImportWizard(models.TransientModel):
                 )
 
                 # Automatically assign only when exactly one auditor match
-                # exists across all companies available to this user.
+                # exists within the companies currently active in Odoo.
                 # Multiple matches always require an explicit user choice,
                 # regardless of the import wizard's selected company.
                 partner = candidates if len(candidates) == 1 else False
@@ -729,12 +710,10 @@ class PaoQaImportWizard(models.TransientModel):
                 'but no data rows were found.'
             ))
 
-        # Create preview lines under the same full-company context used
-        # for matching. Their computed fields read partner_id and
-        # candidate_partner_ids, so they must not fall back to the
-        # originally active (possibly single-company) session context.
+        # Keep preview-line reads and computed validations under the same
+        # active-company context used for auditor matching.
         ImportLine = self.env['pao.qa.import.wizard.line'].with_context(
-            allowed_company_ids=user_company_ids,
+            allowed_company_ids=active_company_ids,
         )
         ImportLine.create(line_values)
 
@@ -746,11 +725,10 @@ class PaoQaImportWizard(models.TransientModel):
             'res_id': self.id,
             'view_mode': 'form',
             'target': 'new',
-            # Keep the full set of companies available while the preview
-            # and its related auditor contacts are displayed in the client.
+            # Preserve the companies currently active in the selector.
             'context': dict(
                 self.env.context,
-                allowed_company_ids=user_company_ids,
+                allowed_company_ids=active_company_ids,
             ),
         }
 
@@ -761,15 +739,12 @@ class PaoQaImportWizard(models.TransientModel):
     def action_import(self):
         self.ensure_one()
 
-        # The preview may contain auditor contacts from any company the
-        # current user is authorized for, even if those companies are not
-        # active in the session's multi-company switcher.
-        user_company_ids = self._get_user_available_company_ids()
-        import_context = dict(
-            self.env.context,
-            allowed_company_ids=user_company_ids,
+        # Keep the same active-company context used when the preview was
+        # analyzed. Do not expand it to every company assigned to the user.
+        active_company_ids = self.env.companies.ids
+        self = self.with_context(
+            allowed_company_ids=active_company_ids,
         )
-        self = self.with_context(import_context)
 
         if not self.analyzed:
             raise UserError(_('Analyze the Excel file first.'))
@@ -777,7 +752,7 @@ class PaoQaImportWizard(models.TransientModel):
         if not self.line_ids:
             raise UserError(_('There are no rows to import.'))
 
-        if self.company_id.id not in user_company_ids:
+        if self.company_id.id not in self.env.user.company_ids.ids:
             raise UserError(
                 _('You do not have access to the selected company.')
             )
