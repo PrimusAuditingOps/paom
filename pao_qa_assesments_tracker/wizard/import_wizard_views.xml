@@ -25,14 +25,14 @@
                     </group>
                 </group>
                 <separator string="Records Preview — edit the cells directly" invisible="not analyzed"/>
-                <field name="line_ids" nolabel="1" invisible="not analyzed">
+                <field name="line_ids" nolabel="1" invisible="not analyzed" class="o_qa_import_preview">
                     <tree editable="bottom" create="0" delete="0" decoration-danger="error_message" decoration-warning="warning_message" decoration-muted="skipped">
                         <field name="sheet_name" readonly="1" optional="hide"/>
                         <field name="excel_row" readonly="1" optional="hide"/>
                         <field name="first_name"/>
                         <field name="last_name"/>
                         <field name="email"/>
-                        <field name="partner_id" domain="[('ado_is_auditor', '=', True)]" context="{'allowed_company_ids': parent.available_company_ids}" options="{'no_create': True, 'no_create_edit': True}" optional="show"/>
+                        <field name="partner_id" domain="candidate_partner_ids and [('id', 'in', candidate_partner_ids)] or [('ado_is_auditor', '=', True)]" context="{'allowed_company_ids': parent.available_company_ids}" options="{'no_create': True, 'no_create_edit': True}" optional="show"/>
                         <field name="country_id"/>
                         <field name="assessment_type_id"/>
                         <field name="assessment_scope_id"/>
@@ -43,7 +43,7 @@
                         <field name="notes" optional="hide"/>
                         <field name="ops_notes" optional="hide"/>
                         <field name="error_message" readonly="1"/>
-                        <field name="warning_message" readonly="1" optional="show"/>
+                        <field name="warning_message" readonly="1" optional="hide"/>
                         <field name="skipped" column_invisible="1"/>
                         <field name="status_error" column_invisible="1"/>
                         <field name="date_parse_error" column_invisible="1"/>

@@ -1,0 +1,30 @@
+
+/* ==========================================
+   QA ASSESSMENTS IMPORT - TABLE SCROLL
+   ========================================== */
+
+/* Independent scrolling area for the preview */
+.o_qa_import_preview .o_list_renderer {
+    max-height: 60vh !important;
+    overflow: auto !important;
+    position: relative;
+}
+
+/* Keep column headers visible while scrolling */
+.o_qa_import_preview .o_list_renderer .o_list_table thead th {
+    position: sticky !important;
+    top: 0;
+    z-index: 5;
+    background-color: var(--o-view-background-color, #fff) !important;
+}
+
+/* Keep the table wide enough for its columns */
+.o_qa_import_preview .o_list_renderer .o_list_table {
+    min-width: max-content;
+}
+
+/* Prevent column titles and cell contents from wrapping */
+.o_qa_import_preview .o_list_renderer .o_list_table th,
+.o_qa_import_preview .o_list_renderer .o_list_table td {
+    white-space: nowrap;
+}

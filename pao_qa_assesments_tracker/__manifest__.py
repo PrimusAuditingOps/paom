@@ -20,6 +20,11 @@
         'data/cron.xml',
         'data/qa_assessment_catalog_data.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'pao_qa_assesments_tracker/static/src/css/qa_import_wizard.css',
+        ],
+    },
     'application': True,
     'installable': True,
 }
