@@ -8,7 +8,13 @@ _logger = logging.getLogger(__name__)
 class ExpenseSheetInherit(models.Model):
     _inherit = 'hr.expense.sheet'
     
-    purchase_order = fields.Many2one('purchase.order', string='Purchase Order')
+    purchase_order_ids = fields.Many2many(
+        'purchase.order',
+        'hr_expense_sheet_purchase_order_rel',
+        'expense_sheet_id',
+        'purchase_order_id',
+        string='Purchase Orders',
+    )
     partner_id = fields.Many2one('res.partner', string='Contact')
     expense_scheme_id = fields.Many2one('expense.scheme', string='Scheme', default=None)
     country_code = fields.Char(related='company_id.country_code', string='Country Code')

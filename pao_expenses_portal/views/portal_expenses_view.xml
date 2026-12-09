@@ -62,7 +62,7 @@
                             <span class='d-none d-md-inline'>Expense Report Summary</span>
                             <span class='d-block d-md-none'>Ref.</span>
                         </th>
-                        <th>Purchase Order</th>
+                        <th>Purchase Orders</th>
                         <th class="text-end">Total (<span t-esc="currency"></span>)
                         </th>
                         <th class="text-center">Status</th>
@@ -71,11 +71,13 @@
                 </thead>
                 <t t-foreach="expense_reports" t-as="report">
                     <tr>
-                        <td style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
-                            <span t-field="report.name"/>
-                        </td>
-                        <td style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
-                            <span t-field="report.purchase_order.name"/>
+                        <td>
+                            <t t-if="report.purchase_order_ids">
+                                <t t-foreach="report.purchase_order_ids" t-as="purchase_order">
+                                    <a t-att-href="'/my/purchase/' + str(purchase_order.id)" class="d-block" t-esc="purchase_order.name"/>
+                                </t>
+                            </t>
+                            <span t-if="not report.purchase_order_ids" class="text-muted">-</span>
                         </td>
                         <td class="text-end" style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
                             <span t-field="report.total_amount"/>
@@ -189,35 +191,21 @@
                         </div>
                     </div>
                     <div class="mb-3 row">
-                        <label for="report_purchase_order" class="fw-bold col-sm-2 col-form-label pt-0" t-if="purchase_order_redirect or (report and report.purchase_order)">Purchase order</label>
+                        <label for="report_purchase_order_ids" class="fw-bold col-sm-2 col-form-label pt-0" t-if="new_report or submittable or (report and report.purchase_order_ids)">Purchase Orders</label>
                         <div class="col-sm-10">
-                            <div t-att-class="'btn-group ' + ('d-none' if not purchase_order_redirect else '')">
-                                <select name="report_purchase_order" t-att-class="'form-select' + (' pe-none' if new_report and purchase_order_redirect else '')" id="report_purchase_order">
-                                    <option class="d-none"></option>
-                                    <t t-foreach="purchase_orders_account" t-as="order">
-                                        <option t-att-value="order.id" t-att-selected="(report and report.purchase_order and order.id == report.purchase_order.id) or (purchase_order_redirect and int(purchase_order_redirect) == order.id)">
-                                            <t t-esc="order.name"/>
-                                        </option>
-                                    </t>
-                                </select>
-                                <a class="btn btn-secondary d-none" id="purchase_redirect" t-att-href="'/my/purchase/'+str(report.purchase_order.id) if report and report.purchase_order else '#'" role="button">➜</a>
-                            </div>
-
-                            <a t-if="not new_report and report.purchase_order" t-att-href="'/my/purchase/'+str(report.purchase_order.id)">
-                                <t t-esc="report.purchase_order.name"/>
-                            </a>
-
-                            <!-- <script>
-                                var purchase_field = document.getElementById('report_purchase_order');
-                                if(purchase_field){
-                                    purchase_field.addEventListener('change', function() {
-                                        var selectedValue = this.value;
-                                        link = '/my/purchase/' + selectedValue
-                                        document.getElementById('purchase_redirect').setAttribute('href', link);
-                                    });
-                                }
-                            </script> -->
-
+                            <select name="report_purchase_order_ids" id="report_purchase_order_ids" class="form-select" multiple="multiple" size="5" t-if="new_report or submittable">
+                                <t t-foreach="purchase_orders_account" t-as="order">
+                                    <option t-att-value="order.id" t-att-selected="(report and order in report.purchase_order_ids) or (purchase_order_redirect and int(purchase_order_redirect) == order.id)">
+                                        <t t-esc="order.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                            <small class="form-text text-muted" t-if="new_report or submittable">You can select multiple Purchase Orders. Use Ctrl (Windows) or Command (Mac) to select more than one.</small>
+                            <t t-if="not new_report and not submittable and report.purchase_order_ids">
+                                <t t-foreach="report.purchase_order_ids" t-as="purchase_order">
+                                    <a t-att-href="'/my/purchase/' + str(purchase_order.id)" class="d-block" t-esc="purchase_order.name"/>
+                                </t>
+                            </t>
                         </div>
                     </div>
                     <div class="mb-3 row d-none">
