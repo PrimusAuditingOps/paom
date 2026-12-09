@@ -8,16 +8,7 @@ _logger = logging.getLogger(__name__)
 class ExpenseSheetInherit(models.Model):
     _inherit = 'hr.expense.sheet'
     
-    purchase_order_ids = fields.Many2many(
-        'purchase.order',
-        'hr_expense_sheet_purchase_order_rel',
-        'sheet_id',
-        'purchase_order_id',
-        string='Purchase Orders',
-    )
-    # Deprecated: replaced by purchase_order_ids. Kept for one version as a backup
-    # of the data that existed before the migration. Do not use.
-    purchase_order = fields.Many2one('purchase.order', string='Purchase Order (legacy)', readonly=True, copy=False)
+    purchase_order = fields.Many2one('purchase.order', string='Purchase Order')
     partner_id = fields.Many2one('res.partner', string='Contact')
     expense_scheme_id = fields.Many2one('expense.scheme', string='Scheme', default=None)
     country_code = fields.Char(related='company_id.country_code', string='Country Code')
@@ -119,7 +110,7 @@ class ExpenseSheetInherit(models.Model):
 class ExpenseInherit(models.Model):
     _inherit = "hr.expense"
     
-    partner_id = fields.Many2one('res.partner', string='Contact', required=False, domain=[('ado_is_auditor', '=', False)])
+    partner_id = fields.Many2one('res.partner', string='Contact', required=True, domain=[('ado_is_auditor', '=', False)])
     
     country_code = fields.Char(related='company_id.country_code', string='Country Code')
     
