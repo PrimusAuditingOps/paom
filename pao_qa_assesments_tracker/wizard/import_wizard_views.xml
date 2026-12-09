@@ -24,7 +24,7 @@
                         <field name="error_rows" readonly="1"/>
                     </group>
                 </group>
-                <separator string="Records Preview — edit the cells directly" invisible="not analyzed"/>
+                <separator string="Records Preview" invisible="not analyzed"/>
                 <field name="line_ids" nolabel="1" invisible="not analyzed" class="o_qa_import_preview">
                     <tree editable="bottom" create="0" delete="0" decoration-danger="error_message" decoration-warning="warning_message" decoration-muted="skipped">
                         <field name="sheet_name" readonly="1" optional="hide"/>
@@ -50,7 +50,6 @@
                         <field name="candidate_partner_ids" column_invisible="1" context="{'allowed_company_ids': parent.available_company_ids}"/>
                     </tree>
                 </field>
-                <div class="alert alert-info" role="alert" invisible="not analyzed"> Edit the cells directly in the table. Changes remain in this import window; there is no separate detail popup to save or discard. Use the column selector to show optional fields such as Auditor, Assessor, Notes and Ops Notes. </div>
                 <footer>
                     <button name="action_analyze" string="Analyze File" type="object" class="btn-primary" invisible="analyzed"/>
                     <button name="action_import" string="Import Assessments" type="object" class="btn-primary" invisible="not analyzed"/>
