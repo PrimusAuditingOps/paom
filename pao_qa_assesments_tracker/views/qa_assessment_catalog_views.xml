@@ -1,4 +1,3 @@
-
 <odoo>
 
     <!-- ========================= -->
@@ -9,9 +8,9 @@
         <field name="name">pao.qa.assessment.type.list</field>
         <field name="model">pao.qa.assessment.type</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree editable="bottom">
                 <field name="name"/>
-                <field name="internal_name"/>
+                <field name="internal_name" readonly="1" groups="base.group_system"/>
             </tree>
         </field>
     </record>
@@ -24,7 +23,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="internal_name" readonly="1"/>
+                        <field name="internal_name" readonly="1" groups="base.group_system"/>
                     </group>
                 </sheet>
             </form>
@@ -46,9 +45,9 @@
         <field name="name">pao.qa.assessment.scope.list</field>
         <field name="model">pao.qa.assessment.scope</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree editable="bottom">
                 <field name="name"/>
-                <field name="internal_name"/>
+                <field name="internal_name" readonly="1" groups="base.group_system"/>
             </tree>
         </field>
     </record>
@@ -61,7 +60,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="internal_name" readonly="1"/>
+                        <field name="internal_name" readonly="1" groups="base.group_system"/>
                     </group>
                 </sheet>
             </form>
@@ -83,9 +82,9 @@
         <field name="name">pao.qa.assessment.priority.list</field>
         <field name="model">pao.qa.assessment.priority</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree editable="bottom">
                 <field name="name"/>
-                <field name="internal_name"/>
+                <field name="internal_name" readonly="1" groups="base.group_system"/>
             </tree>
         </field>
     </record>
@@ -98,7 +97,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="internal_name" readonly="1"/>
+                        <field name="internal_name" readonly="1" groups="base.group_system"/>
                     </group>
                 </sheet>
             </form>
@@ -111,6 +110,7 @@
         <field name="view_mode">tree,form</field>
     </record>
 
+
     <!-- ========================= -->
     <!-- Assessment Scheme -->
     <!-- ========================= -->
@@ -119,9 +119,9 @@
         <field name="name">pao.qa.assessment.scheme.list</field>
         <field name="model">pao.qa.assessment.scheme</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree editable="bottom">
                 <field name="name"/>
-                <field name="internal_name"/>
+                <field name="internal_name" readonly="1" groups="base.group_system"/>
             </tree>
         </field>
     </record>
@@ -134,7 +134,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="internal_name" readonly="1"/>
+                        <field name="internal_name" readonly="1" groups="base.group_system"/>
                     </group>
                 </sheet>
             </form>
