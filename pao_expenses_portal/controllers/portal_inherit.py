@@ -1,4 +1,4 @@
-from odoo import http, _
+from odoo import http, Command, _
 from odoo.http import request
 import logging
 import base64
@@ -25,6 +25,29 @@ class ExpensesPortal(http.Controller):
         partner = request.env.user.partner_id
         return partner.ado_is_auditor and not partner.is_an_in_house_auditor
     
+    def _get_own_report(self, report_id):
+        """Return the report only if it belongs to the current user (empty recordset otherwise)."""
+        Sheet = request.env['hr.expense.sheet']
+        if not report_id or not str(report_id).isdigit():
+            return Sheet
+        report = Sheet.sudo().browse(int(report_id)).exists()
+        user = request.env.user
+        if report and (report.partner_id == user.partner_id or report.employee_id.user_id == user):
+            return Sheet.browse(report.id)
+        return Sheet
+
+    def _get_selectable_purchase_orders(self, report=None):
+        """Orders the user can link to a report: their confirmed audits, plus the ones
+        already linked (so they are not lost when the audit status changes)."""
+        orders = request.env['purchase.order'].sudo().search([
+            ('partner_id', '=', request.env.user.partner_id.id),
+            ('state', '!=', 'cancel'),
+            ('ac_audit_status.name', 'in', ('Confirmada', 'Confirmed')),
+        ])
+        if report:
+            orders |= report.sudo().purchase_order_ids
+        return orders
+
     def _get_expense_sheet_searchbar_sortings(self):
         return {
             'date': {'label': _('Date'), 'order': 'create_date desc'},
@@ -75,7 +98,7 @@ class ExpensesPortal(http.Controller):
         
         if purchase_order and purchase_order.isdigit():
             domain += [
-                ('purchase_order', '=', int(purchase_order)),
+                ('purchase_order_ids', 'in', [int(purchase_order)]),
             ]
         
         page_detail = pager(
@@ -83,7 +106,7 @@ class ExpensesPortal(http.Controller):
             total = request.env['hr.expense.sheet'].sudo().search_count(domain),
             page = page,
             step = 20,
-            url_args = {'sortby': sortby, 'filterby': filterby}
+            url_args = {'sortby': sortby, 'filterby': filterby, 'purchase_order': purchase_order}
         )
         
         expense_reports = request.env['hr.expense.sheet'].sudo().search(domain, order=order, limit=20, offset=page_detail['offset'])
@@ -112,20 +135,6 @@ class ExpensesPortal(http.Controller):
         currencies = request.env['res.currency'].search([])
         return currencies
         
-    def purchase_order_has_expense_report(self, purchase_order_id, report_id):
-        
-        if not purchase_order_id or not purchase_order_id.isdigit(): 
-            return False
-        report_id = "-1" if not report_id else report_id
-        report = request.env['hr.expense.sheet'].sudo().search([
-                    ('purchase_order', '=', int(purchase_order_id))
-                ], limit=1)
-        
-        if report:
-            return bool(report.id != int(report_id))
-        else:
-            return False
-    
     @http.route(['/my/expense_reports/<int:report_id>', '/my/expense_reports/new'], type='http', auth='user', website=True)
     def portal_expense_report_detail(self, report_id=None, **kw):
         
@@ -138,9 +147,10 @@ class ExpensesPortal(http.Controller):
         today = date.today().strftime('%Y-%m-%d')
         values = {'page_name': 'expense_report_form_view', 'stages_options': stages_options, 'today': today, 'is_external_auditor': is_external_auditor}
         
+        report = None
         if report_id:
-            report = request.env['hr.expense.sheet'].browse(report_id)
-            if report.exists():
+            report = self._get_own_report(report_id)
+            if report:
                 submittable = report.state == 'draft'
                 values.update({'report': report, 'submittable': submittable, 'categories': self.get_categories(), 'currencies': self.get_currencies()})
             else:
@@ -148,26 +158,16 @@ class ExpensesPortal(http.Controller):
         else:
             values.update({'new_report': True, 'report': None})
         
-        user = request.env.user
-        purchase_orders_account = request.env['purchase.order'].sudo().search([
-            ('partner_id', '=', user.partner_id.id),
-            ('state', '!=', 'cancel'),
-            '|', ('ac_audit_status.name', '=', 'Confirmada'), ('ac_audit_status.name', '=', 'Confirmed')
-        ])
+        purchase_orders = self._get_selectable_purchase_orders(report)
+        selected_orders = report.sudo().purchase_order_ids if report else purchase_orders.browse()
         
-        purchase_order_redirect  = kw.get("purchase_order")
-        if purchase_order_redirect:
-            # if not self.purchase_order_has_expense_report(purchase_order_redirect, None):
-                purchase_order = request.env['purchase.order'].sudo().browse(int(purchase_order_redirect))
-                if (purchase_order.exists() and 
-                    purchase_order.state != 'cancel' and 
-                    purchase_order.ac_audit_status.name in ('Confirmada', 'Confirmed') and
-                    purchase_order in purchase_orders_account
-                ):
-                    values.update({'purchase_order_redirect': purchase_order_redirect})
-            # else:
-            #     referer_url = request.httprequest.environ.get('HTTP_REFERER', '/')
-            #     return request.redirect(referer_url)
+        # Coming from the "Create expense report" button of a purchase order
+        redirect_id = kw.get('purchase_order')
+        if not report and redirect_id and redirect_id.isdigit():
+            selected_orders = purchase_orders.filtered(lambda o: o.id == int(redirect_id))
+        
+        # Selected orders first
+        purchase_orders = selected_orders + (purchase_orders - selected_orders)
         
         schemes = request.env['expense.scheme'].sudo().search([('company_id', '=', request.env.company.id)])
         
@@ -176,7 +176,7 @@ class ExpensesPortal(http.Controller):
             ('company_id', '=', request.env.company.id),
         ])
         
-        values.update({'taxes': taxes, 'purchase_orders_account': purchase_orders_account, 'schemes': schemes, 'currency': request.env.company.currency_id.name})
+        values.update({'taxes': taxes, 'purchase_orders': purchase_orders, 'selected_orders': selected_orders, 'schemes': schemes, 'currency': request.env.company.currency_id.name})
         
         error_expense = request.session.get('error_expense')
         if error_expense:
@@ -193,29 +193,22 @@ class ExpensesPortal(http.Controller):
         
         id = kw.get('report_id')
         summary = kw.get('report_summary')
-        purchase_order = kw.get('report_purchase_order')
         scheme = kw.get('scheme')
         is_external_auditor = kw.get('is_external_auditor')
 
         scheme_id = int(scheme) if scheme and scheme.isdigit() else None
-        purchase_order_id = int(purchase_order) if purchase_order and purchase_order.isdigit() else None
-
         
         values = {
                     'name': summary,
-                    'purchase_order': purchase_order_id, 
                     # 'payment_mode': 'company_account', ##{{DEJAR QUE AUDITOR SELECCIONE PAID BY?}}
                     'expense_scheme_id': scheme_id,
                     'from_external_auditor': bool(is_external_auditor),
                 }
         
-        # if self.purchase_order_has_expense_report(purchase_order, id):
-        #     referer_url = request.httprequest.environ.get('HTTP_REFERER', '/')
-        #     request.session['error_expense'] = _('This purchase order already has a related expense report.')
-        #     return request.redirect(referer_url)
-        
         if id:
-            expense_sheet = request.env['hr.expense.sheet'].browse(int(id))
+            expense_sheet = self._get_own_report(id)
+            if not expense_sheet or expense_sheet.state != 'draft':
+                return request.redirect('/my/expense_reports')
             expense_sheet.write(values)
         else:
             if request.env.company.country_code == 'MX' or is_external_auditor:
@@ -228,10 +221,17 @@ class ExpensesPortal(http.Controller):
 
             expense_sheet = request.env['hr.expense.sheet'].sudo().create(values)
             
-        if purchase_order and purchase_order.isdigit():
-            order = request.env['purchase.order'].sudo().browse(int(purchase_order))
-            if order.exists():
-                expense_sheet.write({'purchase_order': order.id})
+        # Only touch the links when the form actually included the selector
+        if kw.get('purchase_order_selector'):
+            submitted_ids = {
+                int(value)
+                for value in request.httprequest.form.getlist('purchase_order_ids')
+                if value.isdigit()
+            }
+            allowed = self._get_selectable_purchase_orders(expense_sheet)
+            expense_sheet.sudo().write({
+                'purchase_order_ids': [Command.set([i for i in allowed.ids if i in submitted_ids])],
+            })
         
         if not bool(is_external_auditor) and request.env.company.country_code == 'US':
             expenses = expense_sheet.expense_line_ids.filtered(
@@ -266,17 +266,14 @@ class ExpensesPortal(http.Controller):
     @http.route(['/my/expense_reports/submit'], type='http', auth='user', website=True, methods=['POST'])
     def portal_submit_expense_report(self, **kw):
         
-        self._save_expense_sheet(kw)
+        result = self._save_expense_sheet(kw)
+        if not isinstance(result, request.env['hr.expense.sheet'].__class__):
+            return result
         
         request.session.pop('error_expense', None)
-        report_id = kw.get("report_id")
+        report = self._get_own_report(kw.get("report_id"))
         
-        if not report_id:
-            return request.redirect('/my/expense_reports')
-        
-        report = request.env['hr.expense.sheet'].browse(int(report_id))
-        
-        if not report.exists():
+        if not report:
             return request.redirect('/my/expense_reports')
         
         if not report.expense_line_ids:
@@ -294,16 +291,14 @@ class ExpensesPortal(http.Controller):
         if not self.is_user_auditor():
             return request.redirect('/my/home')
         
-        report_id = kw.get("report_id")
+        report = self._get_own_report(kw.get("report_id"))
+        if not report:
+            return request.redirect('/my/expense_reports')
         
-        if report_id:
-            report = request.env['hr.expense.sheet'].browse(int(report_id))
-            
-            if report.exists():
-                # report.sudo()._check_can_reset_approval()
-                if report.state == 'post':
-                    report.sudo()._do_reverse_moves()
-                report.sudo()._do_reset_approval()
+        # report.sudo()._check_can_reset_approval()
+        if report.state == 'post':
+            report.sudo()._do_reverse_moves()
+        report.sudo()._do_reset_approval()
             
         return request.redirect('/my/expense_reports/' + str(report.id))
     
@@ -314,16 +309,13 @@ class ExpensesPortal(http.Controller):
         if not self.is_user_auditor():
             return request.redirect('/my/home')
         
-        report_id = kw.get("report_id")
+        report = self._get_own_report(kw.get("report_id"))
         
-        if report_id:
-            report = request.env['hr.expense.sheet'].browse(int(report_id))
-            
-            if report.exists():
-                report.expense_line_ids.sudo().unlink()
-                report.sudo().unlink()
+        if report:
+            report.expense_line_ids.sudo().unlink()
+            report.sudo().unlink()
 
-            return request.redirect('/my/expense_reports')
+        return request.redirect('/my/expense_reports')
 
 
     @http.route(['/my/expense/new', '/my/wallet_expense/new'], type='http', auth='user', website=True, methods=['POST'])
