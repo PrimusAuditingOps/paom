@@ -35,7 +35,7 @@
                     </group>
                     <separator string="Assessment History"/>
                     <field name="qa_assessment_ids" readonly="1" context="{'from_qa_history': True}">
-                        <tree>
+                        <tree class="o_striped">
                             <field name="assessment_date"/>
                             <field name="next_evaluation_date"/>
                             <field name="assessment_type"/>

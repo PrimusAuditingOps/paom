@@ -3,7 +3,7 @@
         <field name="name">pao.qa.assessments.tree</field>
         <field name="model">pao.qa.assessments</field>
         <field name="arch" type="xml">
-            <tree decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'">
+            <tree class="o_striped" decoration-success="state == 'completed'" decoration-warning="state == 'not_scheduled'">
                 <field name="first_name" optional="show"/>
                 <field name="last_name" optional="show"/>
                 <field name="partner_id" optional="hide"/>
@@ -71,7 +71,7 @@
                         <page string="Assessment History">
                             <field name="partner_id" invisible="1"/>
                             <field name="qa_history_ids" readonly="1" context="{'from_qa_history': True}">
-                                <tree decoration-info="id == parent.id">
+                                <tree class="o_striped" decoration-info="id == parent.id">
                                     <field name="id" column_invisible="True"/>
                                     <field name="assessment_date"/>
                                     <field name="assessment_type"/>
