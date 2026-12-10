@@ -36,5 +36,11 @@
               action="action_ena_lost_reason"
               sequence="1"
               groups="pao_globalgap_ena.group_ena_admin"/>
+    <menuitem id="menu_ena_kpi"
+              name="Metas anuales"
+              parent="menu_ena_configuration"
+              action="action_ena_kpi"
+              sequence="2"
+              groups="pao_globalgap_ena.group_ena_admin"/>
 
 </odoo>

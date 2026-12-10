@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_ena_kpi_tree" model="ir.ui.view">
+    <field name="name">ena.kpi.tree</field>
+    <field name="model">ena.kpi</field>
+    <field name="arch" type="xml">
+        <tree string="Metas anuales" editable="bottom">
+            <field name="display_name" string="Descripción" readonly="1"/>
+            <field name="anio" width="120px" options="{'enable_formatting': false}"/>
+            <field name="meta" width="180px"/>
+        </tree>
+    </field>
+</record>
+
+<record id="action_ena_kpi" model="ir.actions.act_window">
+    <field name="name">Metas anuales</field>
+    <field name="res_model">ena.kpi</field>
+    <field name="view_mode">tree</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">
+            Registre la meta de auditorías no anunciadas de cada año.
+        </p>
+        <p>
+            El dashboard usa la meta del año seleccionado para calcular el avance.
+        </p>
+    </field>
+</record>
+
+</odoo>

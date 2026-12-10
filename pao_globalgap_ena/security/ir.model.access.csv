@@ -9,6 +9,6 @@ access_ena_lost_reason_admin,ena.lost.reason admin,model_ena_lost_reason,pao_glo
 access_ena_lost_reason_calidad,ena.lost.reason calidad,model_ena_lost_reason,pao_globalgap_ena.group_ena_calidad,1,0,0,0
 access_ena_lost_reason_wizard_coordinadora,ena.lost.reason.wizard coordinadora,model_ena_lost_reason_wizard,pao_globalgap_ena.group_ena_coordinadora,1,1,1,1
 access_ena_lost_reason_wizard_admin,ena.lost.reason.wizard admin,model_ena_lost_reason_wizard,pao_globalgap_ena.group_ena_admin,1,1,1,1
-
-
-
+access_ena_kpi_admin,ena.kpi admin,model_ena_kpi,pao_globalgap_ena.group_ena_admin,1,1,1,1
+access_ena_kpi_calidad,ena.kpi calidad,model_ena_kpi,pao_globalgap_ena.group_ena_calidad,1,0,0,0
+access_ena_kpi_coordinadora,ena.kpi coordinadora,model_ena_kpi,pao_globalgap_ena.group_ena_coordinadora,1,0,0,0
