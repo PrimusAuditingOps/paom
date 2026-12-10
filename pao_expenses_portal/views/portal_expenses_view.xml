@@ -193,7 +193,7 @@
                         <label class="fw-bold col-sm-2 col-form-label pt-0">Purchase orders</label>
                         <div class="col-sm-10">
                             <t t-if="new_report or submittable">
-                                <div t-if="purchase_orders" style="max-width: 35rem;">
+                                <div t-if="purchase_orders" style="max-width: 40rem;">
                                     <input type="search" id="purchase_order_search" class="form-control form-control-sm mb-2" placeholder="Search purchase order..." autocomplete="off"/>
                                     <div class="border rounded p-2 overflow-auto" style="max-height: 12rem;">
                                         <t t-foreach="purchase_orders" t-as="order">
