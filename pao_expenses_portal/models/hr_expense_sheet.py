@@ -138,7 +138,7 @@ class ExpenseInherit(models.Model):
     
     uploaded_by_statement = fields.Boolean(default=False)
     
-    is_complete = fields.Boolean(compute="_compute_is_complete", store=True)
+    is_complete = fields.Boolean(compute="_compute_is_complete", store=True) 
     
     has_receipts = fields.Boolean(
         compute='_compute_has_receipts',
