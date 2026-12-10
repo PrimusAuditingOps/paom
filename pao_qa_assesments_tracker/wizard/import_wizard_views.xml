@@ -26,7 +26,7 @@
                 </group>
                 <separator string="Records Preview" invisible="not analyzed"/>
                 <field name="line_ids" nolabel="1" invisible="not analyzed" class="o_qa_import_preview">
-                    <tree editable="bottom" create="0" delete="0" decoration-danger="error_message" decoration-warning="warning_message" decoration-muted="skipped">
+                    <tree class="o_striped" editable="bottom" create="0" delete="0" decoration-danger="error_message" decoration-warning="warning_message" decoration-muted="skipped">
                         <field name="sheet_name" readonly="1" optional="hide"/>
                         <field name="excel_row" readonly="1" optional="hide"/>
                         <field name="first_name"/>
