@@ -37,6 +37,11 @@
             <xpath expr="//field[@name='date']" position="after">
                 <field name="end_date" optional="hide"/>
             </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_purchase_orders" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not purchase_order_count" groups="purchase.group_purchase_user">
+                    <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
+                </button>
+            </xpath>
         </field>
     </record>
 
@@ -58,9 +63,6 @@
         <field name="domain">[('from_external_auditor', '=', True)]</field>
     </record>
 
-    <menuitem id="menu_expense_sheet_external_auditor"
-            name="External Auditor Expense Reports"
-            parent="hr_expense.menu_hr_expense_reports"
-            action="action_expense_sheet_external_auditor"/>
+    <menuitem id="menu_expense_sheet_external_auditor" name="External Auditor Expense Reports" parent="hr_expense.menu_hr_expense_reports" action="action_expense_sheet_external_auditor"/>
 
 </odoo>

@@ -42,6 +42,27 @@ class ExpenseSheetInherit(models.Model):
         store=True
     )
     
+    purchase_order_count = fields.Integer(string='Purchase Order Count', compute='_compute_purchase_order_count')
+
+    @api.depends('purchase_order_ids')
+    def _compute_purchase_order_count(self):
+        for sheet in self:
+            sheet.purchase_order_count = len(sheet.purchase_order_ids)
+
+    def action_open_purchase_orders(self):
+        self.ensure_one()
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': _('Purchase Orders'),
+            'res_model': 'purchase.order',
+            'context': {'create': False},
+        }
+        if len(self.purchase_order_ids) == 1:
+            action.update(view_mode='form', res_id=self.purchase_order_ids.id)
+        else:
+            action.update(view_mode='tree,form', domain=[('id', 'in', self.purchase_order_ids.ids)])
+        return action
+    
     @api.depends('state')
     def _compute_state_sequence(self):
         order_map = {
