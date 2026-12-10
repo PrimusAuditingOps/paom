@@ -75,7 +75,8 @@
                             <span t-field="report.name"/>
                         </td>
                         <td style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
-                            <span t-esc="', '.join(report.purchase_order_ids.mapped('name'))"/>
+                            <!-- ####<span t-esc="', '.join(report.purchase_order_ids.mapped('name'))"/> -->
+                            <div t-foreach="report.sudo().purchase_order_ids" t-as="order" t-esc="order._get_portal_expense_label()"/>
                         </td>
                         <td class="text-end" style="cursor:pointer" t-att-onclick="'window.location.href=\'/my/expense_reports/' + str(report.id) +'\''">
                             <span t-field="report.total_amount"/>
@@ -200,8 +201,9 @@
                                             <div class="form-check purchase-order-option">
                                                 <input type="checkbox" class="form-check-input" name="purchase_order_ids" t-att-id="'purchase_order_%s' % order.id" t-att-value="order.id" t-att-checked="'checked' if order in selected_orders else None"/>
                                                 <label class="form-check-label" t-att-for="'purchase_order_%s' % order.id">
-                                                    <span t-esc="order.name"/>
-                                                    <small class="text-muted ms-2" t-if="order.partner_ref" t-esc="order.partner_ref"/>
+                                                    <!-- ####<span t-esc="order.name"/>
+                                                    <small class="text-muted ms-2" t-if="order.partner_ref" t-esc="order.partner_ref"/> -->
+                                                    <span t-esc="order._get_portal_expense_label()"/>
                                                 </label>
                                             </div>
                                         </t>
@@ -211,8 +213,11 @@
                             </t>
 
                             <div t-if="selected_orders and not new_report" class="mt-1">
-                                <a t-foreach="selected_orders" t-as="order" class="me-3" t-att-href="'/my/purchase/%s' % order.id">
+                                <!-- ####<a t-foreach="selected_orders" t-as="order" class="me-3" t-att-href="'/my/purchase/%s' % order.id">
                                     <t t-esc="order.name"/>
+                                </a> -->
+                                <a t-foreach="selected_orders" t-as="order" class="d-block" t-att-href="'/my/purchase/%s' % order.id">
+                                    <t t-esc="order._get_portal_expense_label()"/>
                                 </a>
                             </div>
                         </div>
