@@ -28,16 +28,20 @@
     white-space: nowrap;
 }
 
-/* QA Assessments - Striped list views */
-.o_list_view table.o_list_table tbody tr:nth-child(even) {
-    background-color: rgba(0, 0, 0, 0.035);
+/* ==========================================
+   QA ASSESSMENTS - STRIPED LIST VIEWS
+   ========================================== */
+
+/* General QA list and embedded history tables */
+.o_list_renderer .o_list_table tbody tr:nth-child(even) > td {
+    background-color: rgba(128, 128, 128, 0.07) !important;
 }
 
-.o_list_view table.o_list_table tbody tr:nth-child(odd) {
-    background-color: transparent;
+.o_list_renderer .o_list_table tbody tr:nth-child(odd) > td {
+    background-color: transparent !important;
 }
 
-/* Mantener un efecto sutil al pasar el cursor */
-.o_list_view table.o_list_table tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.07);
+/* Hover effect */
+.o_list_renderer .o_list_table tbody tr:hover > td {
+    background-color: rgba(128, 128, 128, 0.14) !important;
 }
