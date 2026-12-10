@@ -281,16 +281,21 @@ class ResPartner(models.Model):
     @api.constrains(
         'qa_use_manual_next_date',
         'qa_next_assessment_date',
+        'qa_last_assessment_date',
     )
     def _check_manual_next_date(self):
         for partner in self:
-            if (
-                partner.qa_use_manual_next_date
-                and not partner.qa_next_assessment_date
-            ):
-                raise ValidationError(
-                    _('Please enter the manual next assessment date.')
-                )
+            if partner.qa_use_manual_next_date:
+                if not partner.qa_last_assessment_date:
+                    raise ValidationError(_(
+                        "A previous assessment is required before scheduling "
+                        "a manual next assessment date."
+                    ))
+
+                if not partner.qa_next_assessment_date:
+                    raise ValidationError(_(
+                        "You must specify the manual next assessment date."
+                    ))
 
     # ---------------------------------------------------------
     # Assessment count
