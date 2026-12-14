@@ -7,11 +7,13 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
-    <record id="purchase.portal_purchase_order_user_rule" model="ir.rule">
-        <field name="domain_force">['|', ('message_partner_ids', 'in', [user.partner_id.id]), ('partner_id', '=', user.partner_id.id)]</field>
-    </record>
+    <function model="ir.rule" name="write">
+        <value eval="[ref('purchase.portal_purchase_order_user_rule')]"/>
+        <value eval="{'domain_force': &quot;['|', ('message_partner_ids', 'in', [user.partner_id.id]), ('partner_id', '=', user.partner_id.id)]&quot;}"/>
+    </function>
 
-    <record id="purchase.portal_purchase_order_line_rule" model="ir.rule">
-        <field name="domain_force">['|', ('order_id.message_partner_ids', 'in', [user.partner_id.id]), ('order_id.partner_id', '=', user.partner_id.id)]</field>
-    </record>
+    <function model="ir.rule" name="write">
+        <value eval="[ref('purchase.portal_purchase_order_line_rule')]"/>
+        <value eval="{'domain_force': &quot;['|', ('order_id.message_partner_ids', 'in', [user.partner_id.id]), ('order_id.partner_id', '=', user.partner_id.id)]&quot;}"/>
+    </function>
 </odoo>
