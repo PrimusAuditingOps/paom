@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="registrynumber_view_form_recert" model="ir.ui.view">
+        <field name="name">servicereferralagreement.registrynumber.form.recert</field>
+        <field name="model">servicereferralagreement.registrynumber</field>
+        <field name="inherit_id" ref="servicereferralagreement.servicereferralagreement_registrynumber_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook groups="pao_recertification_reminder.group_recert_user">
+                    <page string="Reminder contacts" name="recert_contacts">
+                        <field name="recert_contact_ids">
+                            <tree editable="bottom"
+                                  decoration-success="consent_state == 'accepted'"
+                                  decoration-danger="consent_state in ('declined', 'optout')">
+                                <field name="name"/>
+                                <field name="mobile"/>
+                                <field name="email"/>
+                                <field name="consent_state" readonly="1"/>
+                                <field name="consent_date" readonly="1"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

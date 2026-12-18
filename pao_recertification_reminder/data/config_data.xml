@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="pao_recert_config_main" model="pao.recert.config">
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

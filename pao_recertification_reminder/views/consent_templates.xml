@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="consent_page" name="Recertification consent">
+        <t t-call="web.frontend_layout">
+            <div class="container pt-5 pb-5" style="max-width: 720px;">
+                <h3 class="text-center mb-4">Recordatorios por WhatsApp</h3>
+                <p>
+                    Organización:
+                    <b><t t-out="contact.organization_id.name"/></b>
+                    · Registro: <b><t t-out="contact.registrynumber_id.name"/></b>
+                </p>
+                <div class="border rounded p-3 mb-4 bg-light">
+                    <t t-out="consent_text"/>
+                </div>
+                <form method="POST" t-att-action="action_link">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="text-center">
+                        <button type="submit" name="decision" value="accept"
+                                class="btn btn-primary mx-2">Acepto</button>
+                        <button type="submit" name="decision" value="decline"
+                                class="btn btn-secondary mx-2">No acepto</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="consent_accepted_page" name="Recertification consent accepted">
+        <t t-call="web.frontend_layout">
+            <div class="container pt-5">
+                <div class="text-center my-5 py-5">
+                    <h3>Gracias, registramos tu autorización.</h3>
+                    <p>Puedes dejar de recibir mensajes en cualquier momento escribiendo BAJA.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="consent_declined_page" name="Recertification consent declined">
+        <t t-call="web.frontend_layout">
+            <div class="container pt-5">
+                <div class="text-center my-5 py-5">
+                    <h3>Gracias, registramos tu respuesta. No te enviaremos mensajes por WhatsApp.</h3>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="consent_closed_page" name="Recertification consent closed">
+        <t t-call="web.frontend_layout">
+            <div class="container pt-5">
+                <div class="text-center my-5 py-5">
+                    <h3>Esta solicitud ya fue respondida o no está disponible.</h3>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

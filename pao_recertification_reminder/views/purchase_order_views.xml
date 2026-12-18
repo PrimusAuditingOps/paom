@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_recert" model="ir.ui.view">
+        <field name="name">purchase.order.form.recert</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="/form/sheet/notebook/page/field[@name='order_line']/tree/field[@name='price_subtotal']" position="after">
+                <field name="pao_cert_status" optional="show"
+                       groups="pao_recertification_reminder.group_recert_quality"/>
+                <field name="pao_cert_date" optional="show"
+                       readonly="pao_cert_status != 'certified'"
+                       groups="pao_recertification_reminder.group_recert_quality"/>
+                <field name="pao_cert_status" optional="hide" readonly="1"
+                       groups="!pao_recertification_reminder.group_recert_quality"/>
+                <field name="pao_cert_date" optional="hide" readonly="1"
+                       groups="!pao_recertification_reminder.group_recert_quality"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

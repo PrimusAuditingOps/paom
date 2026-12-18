@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pao_recert_contact_view_form" model="ir.ui.view">
+        <field name="name">pao.recert.contact.form</field>
+        <field name="model">pao.recert.contact</field>
+        <field name="arch" type="xml">
+            <form string="Reminder contact">
+                <header>
+                    <button name="action_send_consent_email" type="object"
+                            string="Send consent email"
+                            invisible="consent_state != 'pending' or not email"/>
+                    <button name="action_register_acceptance" type="object"
+                            string="Register acceptance" class="btn-primary"
+                            invisible="consent_state == 'accepted'"/>
+                    <button name="action_register_decline" type="object"
+                            string="Register decline"
+                            invisible="consent_state in ('declined', 'optout')"/>
+                    <button name="action_register_optout" type="object"
+                            string="Register opt-out"
+                            invisible="consent_state == 'optout'"
+                            confirm="The contact will stop receiving reminders. Continue?"/>
+                    <button name="action_reset_pending" type="object"
+                            string="Back to pending"
+                            invisible="consent_state == 'pending'"/>
+                    <field name="consent_state" widget="statusbar"
+                           statusbar_visible="pending,accepted"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="registrynumber_id"
+                                   options="{'no_create': True, 'no_quick_create': True}"/>
+                            <field name="organization_id"/>
+                            <field name="scheme_id"/>
+                        </group>
+                        <group>
+                            <field name="mobile" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Consent">
+                        <group>
+                            <field name="consent_date"/>
+                            <field name="consent_medium"/>
+                            <field name="consent_user_id"/>
+                            <field name="consent_email_sent_on"/>
+                        </group>
+                        <group>
+                            <field name="optout_date"/>
+                            <field name="consent_note"/>
+                            <field name="consent_ip"/>
+                            <field name="consent_user_agent"/>
+                        </group>
+                    </group>
+                    <group string="Accepted text" invisible="not consent_text_snapshot">
+                        <field name="consent_text_snapshot" nolabel="1"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="pao_recert_contact_view_tree" model="ir.ui.view">
+        <field name="name">pao.recert.contact.tree</field>
+        <field name="model">pao.recert.contact</field>
+        <field name="arch" type="xml">
+            <tree string="Reminder contacts"
+                  decoration-success="consent_state == 'accepted'"
+                  decoration-danger="consent_state in ('declined', 'optout')">
+                <field name="name"/>
+                <field name="registrynumber_id"/>
+                <field name="organization_id" optional="show"/>
+                <field name="scheme_id" optional="show"/>
+                <field name="mobile"/>
+                <field name="email" optional="show"/>
+                <field name="consent_state"/>
+                <field name="consent_date" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="pao_recert_contact_view_search" model="ir.ui.view">
+        <field name="name">pao.recert.contact.search</field>
+        <field name="model">pao.recert.contact</field>
+        <field name="arch" type="xml">
+            <search string="Reminder contacts">
+                <field name="name"/>
+                <field name="registrynumber_id"/>
+                <field name="organization_id"/>
+                <field name="mobile"/>
+                <field name="email"/>
+                <filter name="pending" string="Pending consent" domain="[('consent_state', '=', 'pending')]"/>
+                <filter name="accepted" string="Accepted" domain="[('consent_state', '=', 'accepted')]"/>
+                <filter name="optout" string="Opted out" domain="[('consent_state', '=', 'optout')]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_state" string="Consent" context="{'group_by': 'consent_state'}"/>
+                    <filter name="group_scheme" string="Scheme" context="{'group_by': 'scheme_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pao_recert_contact_action" model="ir.actions.act_window">
+        <field name="name">Reminder contacts</field>
+        <field name="res_model">pao.recert.contact</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

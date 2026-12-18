@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pao_recert_config_view_form" model="ir.ui.view">
+        <field name="name">pao.recert.config.form</field>
+        <field name="model">pao.recert.config</field>
+        <field name="arch" type="xml">
+            <form string="Recertification settings">
+                <header>
+                    <button name="action_run_now" type="object" string="Generate cases now"
+                            class="btn-primary"
+                            confirm="Cases will be created and evaluated now for this company. Continue?"/>
+                </header>
+                <sheet>
+                    <group string="Who receives reminders">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        <field name="abc_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="country_id" options="{'no_create': True}"/>
+                        <field name="start_date"/>
+                    </group>
+                    <group string="Consent">
+                        <field name="auto_send_consent"/>
+                        <field name="consent_text" nolabel="0"/>
+                    </group>
+                    <group string="Certificate dates">
+                        <group>
+                            <field name="validity_months"/>
+                            <field name="notice1_days"/>
+                            <field name="notice2_days"/>
+                        </group>
+                        <group string="Without certificate date (audit date is used)">
+                            <field name="fallback_notice1_months"/>
+                            <field name="fallback_notice2_days"/>
+                            <field name="fallback_expiry_days"/>
+                        </group>
+                    </group>
+                    <group string="Follow-up">
+                        <group>
+                            <field name="send_hour" widget="float_time"/>
+                            <field name="reply_wait_days"/>
+                            <field name="call_wait_days"/>
+                        </group>
+                        <group>
+                            <field name="activity_days"/>
+                            <field name="data_alert_days"/>
+                            <field name="responsible_user_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pao_recert_config_view_tree" model="ir.ui.view">
+        <field name="name">pao.recert.config.tree</field>
+        <field name="model">pao.recert.config</field>
+        <field name="arch" type="xml">
+            <tree string="Recertification settings">
+                <field name="company_id"/>
+                <field name="start_date"/>
+                <field name="responsible_user_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="pao_recert_config_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">pao.recert.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

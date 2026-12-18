@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_recert_root" name="Recertification"
+              groups="group_recert_user" sequence="55"/>
+    <menuitem id="menu_recert_cases" name="Recertifications"
+              parent="menu_recert_root" action="pao_recertification_action" sequence="10"/>
+    <menuitem id="menu_recert_contacts" name="Reminder contacts"
+              parent="menu_recert_root" action="pao_recert_contact_action" sequence="20"/>
+    <menuitem id="menu_recert_config" name="Settings"
+              parent="menu_recert_root" action="pao_recert_config_action"
+              groups="group_recert_manager" sequence="90"/>
+</odoo>

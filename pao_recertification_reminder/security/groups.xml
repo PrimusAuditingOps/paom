@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_recertification" model="ir.module.category">
+        <field name="name">Recertification</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="group_recert_user" model="res.groups">
+        <field name="name">Recertification: follow-up</field>
+        <field name="category_id" ref="module_category_recertification"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Works the recertification cases, contacts, conversations and quotations.</field>
+    </record>
+
+    <record id="group_recert_manager" model="res.groups">
+        <field name="name">Recertification: manager</field>
+        <field name="category_id" ref="module_category_recertification"/>
+        <field name="implied_ids" eval="[(4, ref('group_recert_user'))]"/>
+        <field name="comment">Also changes the settings and deletes records.</field>
+    </record>
+
+    <record id="group_recert_quality" model="res.groups">
+        <field name="name">Recertification: quality capture</field>
+        <field name="category_id" ref="module_category_recertification"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Captures the certification status and date on the purchase order line.</field>
+    </record>
+</odoo>

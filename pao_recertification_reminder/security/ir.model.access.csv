@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pao_recert_config_user,pao.recert.config user,model_pao_recert_config,group_recert_user,1,0,0,0
+access_pao_recert_config_manager,pao.recert.config manager,model_pao_recert_config,group_recert_manager,1,1,1,1
+access_pao_recert_contact_user,pao.recert.contact user,model_pao_recert_contact,group_recert_user,1,1,1,0
+access_pao_recert_contact_manager,pao.recert.contact manager,model_pao_recert_contact,group_recert_manager,1,1,1,1
+access_pao_recertification_user,pao.recertification user,model_pao_recertification,group_recert_user,1,1,1,0
+access_pao_recertification_manager,pao.recertification manager,model_pao_recertification,group_recert_manager,1,1,1,1

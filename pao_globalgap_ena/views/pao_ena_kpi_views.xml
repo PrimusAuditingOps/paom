@@ -6,8 +6,9 @@
     <field name="model">ena.kpi</field>
     <field name="arch" type="xml">
         <tree string="Metas anuales" editable="bottom">
-            <field name="anio" options="{'format': false}"/>
-            <field name="meta"/>
+            <field name="display_name" string="Descripción" readonly="1"/>
+            <field name="anio" width="120px" options="{'enable_formatting': false}"/>
+            <field name="meta" width="180px"/>
         </tree>
     </field>
 </record>

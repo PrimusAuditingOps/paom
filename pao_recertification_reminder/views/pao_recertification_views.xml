@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pao_recertification_view_form" model="ir.ui.view">
+        <field name="name">pao.recertification.form</field>
+        <field name="model">pao.recertification</field>
+        <field name="arch" type="xml">
+            <form string="Recertification">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="scheduled,notice1_sent,quote_requested,notice2_sent"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Service">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="organization_id" options="{'no_create': True}"/>
+                            <field name="registrynumber_id" options="{'no_create': True}"/>
+                            <field name="scheme_id"/>
+                            <field name="purchase_line_id" options="{'no_create': True}"/>
+                            <field name="purchase_order_id"/>
+                        </group>
+                        <group string="Dates">
+                            <field name="audit_date"/>
+                            <field name="cert_status"/>
+                            <field name="cert_date" invisible="cert_status != 'certified'"/>
+                            <field name="expiry_date"/>
+                            <field name="notice1_date"/>
+                            <field name="notice2_date"/>
+                            <field name="notice1_sent_on"/>
+                            <field name="notice2_sent_on"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Follow-up">
+                            <field name="contact_id" options="{'no_create': True}"/>
+                            <field name="consent_state"/>
+                            <field name="responsible_id" options="{'no_create': True}"/>
+                            <field name="sale_order_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Result">
+                            <field name="skip_reason" invisible="state != 'skipped'"/>
+                            <field name="lost_reason" invisible="state != 'lost'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="pao_recertification_view_tree" model="ir.ui.view">
+        <field name="name">pao.recertification.tree</field>
+        <field name="model">pao.recertification</field>
+        <field name="arch" type="xml">
+            <tree string="Recertifications"
+                  decoration-muted="state in ('skipped', 'optout')"
+                  decoration-danger="state in ('lost', 'no_response')"
+                  decoration-success="state == 'quote_requested'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="organization_id" optional="show"/>
+                <field name="registrynumber_id"/>
+                <field name="scheme_id" optional="show"/>
+                <field name="audit_date"/>
+                <field name="cert_status" optional="hide"/>
+                <field name="expiry_date" optional="show"/>
+                <field name="notice1_date"/>
+                <field name="notice2_date" optional="show"/>
+                <field name="contact_id" optional="hide"/>
+                <field name="responsible_id" optional="show"/>
+                <field name="state"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="pao_recertification_view_search" model="ir.ui.view">
+        <field name="name">pao.recertification.search</field>
+        <field name="model">pao.recertification</field>
+        <field name="arch" type="xml">
+            <search string="Recertifications">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="organization_id"/>
+                <field name="registrynumber_id"/>
+                <field name="scheme_id"/>
+                <field name="responsible_id"/>
+                <filter name="my" string="My cases" domain="[('responsible_id', '=', uid)]"/>
+                <separator/>
+                <filter name="scheduled" string="Scheduled" domain="[('state', '=', 'scheduled')]"/>
+                <filter name="open" string="Open"
+                        domain="[('state', 'in', ('notice1_sent', 'waiting_info', 'quote_requested', 'call_requested', 'notice2_sent', 'no_response'))]"/>
+                <filter name="lost" string="Lost" domain="[('state', '=', 'lost')]"/>
+                <filter name="skipped" string="Skipped" domain="[('state', '=', 'skipped')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_scheme" string="Scheme" context="{'group_by': 'scheme_id'}"/>
+                    <filter name="group_responsible" string="Responsible" context="{'group_by': 'responsible_id'}"/>
+                    <filter name="group_notice1" string="Notice 1 month" context="{'group_by': 'notice1_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pao_recertification_action" model="ir.actions.act_window">
+        <field name="name">Recertifications</field>
+        <field name="res_model">pao.recertification</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>
