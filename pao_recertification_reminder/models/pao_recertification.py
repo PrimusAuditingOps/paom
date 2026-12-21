@@ -1,11 +1,18 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
+
+import pytz
 
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
+
+MONTHS_ES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+             'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre')
+MX_TZ = 'America/Mexico_City'
 
 STATES = [
     ('scheduled', 'Scheduled'),
@@ -92,6 +99,9 @@ class PaoRecertification(models.Model):
     ], string='Lost reason', tracking=True)
     notes = fields.Text()
     data_activity_created = fields.Boolean(copy=False)
+    expiry_date_text = fields.Char(
+        string='Expiry date (text)', compute='_compute_expiry_date_text',
+        help='Used as a variable of the WhatsApp templates.')
 
     _sql_constraints = [
         ('registry_audit_unique', 'unique(registrynumber_id, audit_date)',
@@ -122,6 +132,13 @@ class PaoRecertification(models.Model):
             rec.expiry_date = expiry
             rec.notice1_date = notice1
             rec.notice2_date = notice2
+
+    @api.depends('expiry_date')
+    def _compute_expiry_date_text(self):
+        for rec in self:
+            d = rec.expiry_date
+            rec.expiry_date_text = d and '%s de %s de %s' % (
+                d.day, MONTHS_ES[d.month - 1], d.year) or ''
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -231,7 +248,7 @@ class PaoRecertification(models.Model):
                 return found[0]
         return contacts[:1]
 
-    def _get_block_reason(self):
+    def _get_block_reason(self, check_window=True):
         """Reason why this case cannot receive a notice, or False."""
         self.ensure_one()
         if self.cert_status == 'not_certified':
@@ -245,6 +262,13 @@ class PaoRecertification(models.Model):
             return _('The contact declined the reminders')
         if contact.consent_state != 'accepted':
             return _('Consent pending')
+        today = fields.Date.context_today(self)
+        if self.expiry_date and today > self.expiry_date:
+            return _('The certificate already expired')
+        if check_window and not self.notice1_sent_on and self.notice1_date:
+            config = self.env['pao.recert.config']._get_config(self.company_id)
+            if today > self.notice1_date + timedelta(days=config.late_grace_days):
+                return _('Notice 1 date already passed')
         return False
 
     def _evaluate_readiness(self, config):
@@ -252,7 +276,9 @@ class PaoRecertification(models.Model):
         for case in self:
             if not case.contact_id or case.contact_id.consent_state != 'accepted':
                 picked = case._pick_contact()
-                if picked != case.contact_id:
+                # keep the contact chosen by hand unless a better one exists
+                if picked and picked != case.contact_id and (
+                        not case.contact_id or picked.consent_state == 'accepted'):
                     case.contact_id = picked
             reason = case._get_block_reason()
             case.write({
@@ -267,6 +293,7 @@ class PaoRecertification(models.Model):
             not self.contact_id or self.contact_id.consent_state == 'pending')
         if (not missing_data or self.data_activity_created
                 or not self.notice1_date or not config.responsible_user_id
+                or self.notice1_date < today
                 or self.notice1_date > today + timedelta(days=config.data_alert_days)):
             return
         self.activity_schedule(
@@ -277,3 +304,142 @@ class PaoRecertification(models.Model):
             note=reason,
         )
         self.data_activity_created = True
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'contact_id' in vals and not self.env.context.get('recert_no_eval'):
+            for case in self.filtered(lambda c: c.state in ('scheduled', 'skipped')):
+                config = self.env['pao.recert.config']._get_config(case.company_id)
+                case.with_context(recert_no_eval=True)._evaluate_readiness(config)
+        return result
+
+    # ------------------------------------------------------------------
+    # Sending of the notices
+    # ------------------------------------------------------------------
+    def _send_notice(self, number):
+        """Send notice 1 or 2 through the approved WhatsApp template.
+
+        Returns True when the message was accepted for delivery. Raises a
+        UserError when the case cannot receive the notice."""
+        self.ensure_one()
+        config = self.env['pao.recert.config']._get_config(self.company_id)
+        template = config.notice1_template_id if number == 1 else config.notice2_template_id
+        if not template or template.status != 'approved':
+            raise UserError(_('Notice %s has no approved WhatsApp template in the settings.') % number)
+        if number == 1 and (self.state not in ('scheduled', 'skipped') or self.notice1_sent_on):
+            raise UserError(_('Notice 1 was already sent or this case is closed.'))
+        if number == 2 and (self.state != 'notice1_sent' or self.notice2_sent_on):
+            raise UserError(_('Notice 2 can only follow notice 1.'))
+        reason = self._get_block_reason(check_window=False)
+        if reason:
+            raise UserError(_('This case cannot receive the notice: %s') % reason)
+
+        composer = self.env['whatsapp.composer'].create({
+            'res_model': self._name,
+            'res_ids': repr(self.ids),
+            'wa_template_id': template.id,
+            'batch_mode': True,
+        })
+        messages = composer._send_whatsapp_template()
+        failed = not messages or messages.filtered(lambda m: m.state == 'error')
+        if failed:
+            detail = ', '.join(filter(None, messages.mapped('failure_reason'))) or _('unknown error')
+            self.message_post(body=_(
+                'Notice %(number)s could not be sent: %(detail)s',
+                number=number, detail=detail))
+            return False
+        now = fields.Datetime.now()
+        if number == 1:
+            self.write({'state': 'notice1_sent', 'notice1_sent_on': now, 'skip_reason': False})
+        else:
+            self.write({'state': 'notice2_sent', 'notice2_sent_on': now})
+        return True
+
+    def action_send_notice1(self):
+        self.ensure_one()
+        self._send_notice(1)
+        return True
+
+    def action_send_notice2(self):
+        self.ensure_one()
+        self._send_notice(2)
+        return True
+
+    @api.model
+    def _cron_send_notices(self):
+        """Daily sending, meant to run at 8:00 Mexico City. Every case is
+        committed on its own so a later failure never repeats a sent notice."""
+        now_mx = datetime.now(pytz.timezone(MX_TZ))
+        if now_mx.weekday() >= 5:
+            return True
+        today = now_mx.date()
+        for config in self.env['pao.recert.config'].search([('sending_enabled', '=', True)]):
+            env_self = self.with_company(config.company_id)
+            env_self._send_due_notice1(config, today)
+            env_self._send_due_notice2(config, today)
+            env_self._follow_up_without_reply(config, today)
+        return True
+
+    def _commit_after_send(self):
+        if not getattr(self.env.registry, 'in_test_mode', lambda: False)():
+            self.env.cr.commit()
+
+    @api.model
+    def _send_due_notice1(self, config, today):
+        cases = self.search([
+            ('company_id', '=', config.company_id.id),
+            ('state', 'in', ('scheduled', 'skipped')),
+            ('notice1_sent_on', '=', False),
+            ('notice1_date', '<=', today),
+            ('notice1_date', '>=', today - timedelta(days=config.late_grace_days)),
+        ])
+        cases._evaluate_readiness(config)
+        for case in cases.filtered(lambda c: c.state == 'scheduled'):
+            self._send_one(case, 1)
+
+    @api.model
+    def _send_due_notice2(self, config, today):
+        limit = fields.Datetime.now() - timedelta(days=config.reply_wait_days)
+        cases = self.search([
+            ('company_id', '=', config.company_id.id),
+            ('state', '=', 'notice1_sent'),
+            ('notice2_sent_on', '=', False),
+            ('notice1_sent_on', '<=', limit),
+            ('notice2_date', '<=', today),
+            ('expiry_date', '>=', today),
+        ])
+        for case in cases:
+            self._send_one(case, 2)
+
+    @api.model
+    def _send_one(self, case, number):
+        try:
+            with self.env.cr.savepoint():
+                case._send_notice(number)
+        except Exception as err:  # one case must never stop the others
+            _logger.warning('Recertification %s: notice %s not sent: %s',
+                            case.name, number, err)
+            case.message_post(body=_(
+                'Notice %(number)s was not sent: %(error)s',
+                number=number, error=str(err)))
+        self._commit_after_send()
+
+    @api.model
+    def _follow_up_without_reply(self, config, today):
+        limit = fields.Datetime.now() - timedelta(days=config.call_wait_days)
+        cases = self.search([
+            ('company_id', '=', config.company_id.id),
+            ('state', '=', 'notice2_sent'),
+            ('notice2_sent_on', '<=', limit),
+        ])
+        for case in cases:
+            case.state = 'no_response'
+            if config.responsible_user_id:
+                case.activity_schedule(
+                    'mail.mail_activity_data_call',
+                    date_deadline=config._add_business_days(today, config.activity_days),
+                    user_id=config.responsible_user_id.id,
+                    summary=_('Call: no reply to the recertification reminders'),
+                )
+        if cases:
+            self._commit_after_send()

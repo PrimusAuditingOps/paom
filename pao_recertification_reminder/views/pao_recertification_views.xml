@@ -6,6 +6,14 @@
         <field name="arch" type="xml">
             <form string="Recertification">
                 <header>
+                    <button name="action_send_notice1" type="object" string="Send notice 1 now"
+                            class="btn-primary"
+                            invisible="state not in ('scheduled', 'skipped') or notice1_sent_on"
+                            confirm="A WhatsApp message will be sent to the reminder contact. Continue?"/>
+                    <button name="action_send_notice2" type="object" string="Send notice 2 now"
+                            class="btn-primary"
+                            invisible="state != 'notice1_sent'"
+                            confirm="A WhatsApp message will be sent to the reminder contact. Continue?"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="scheduled,notice1_sent,quote_requested,notice2_sent"/>
                 </header>

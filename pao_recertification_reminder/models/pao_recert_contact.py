@@ -88,7 +88,25 @@ class PaoRecertContact(models.Model):
                 except Exception:  # never block the creation of the contact
                     _logger.exception(
                         'Consent email could not be sent to contact %s', rec.id)
+        records._reevaluate_cases()
         return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {'consent_state', 'active', 'registrynumber_id'} & set(vals):
+            self._reevaluate_cases()
+        return result
+
+    def _reevaluate_cases(self):
+        """A change in a contact or its consent can unblock (or block) the
+        cases of its registration number."""
+        cases = self.env['pao.recertification'].sudo().search([
+            ('registrynumber_id', 'in', self.registrynumber_id.ids),
+            ('state', 'in', ('scheduled', 'skipped')),
+        ])
+        for case in cases:
+            config = self.env['pao.recert.config']._get_config(case.company_id)
+            case.with_context(recert_no_eval=True)._evaluate_readiness(config)
 
     def action_register_acceptance(self):
         """Opens the wizard-less quick capture: marks accepted by phone.

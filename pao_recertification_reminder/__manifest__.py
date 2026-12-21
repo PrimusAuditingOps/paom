@@ -14,6 +14,7 @@
     'depends': [
         'mail',
         'website',
+        'whatsapp',
         'purchase',
         'sale',
         'servicereferralagreement',

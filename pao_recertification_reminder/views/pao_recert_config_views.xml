@@ -18,6 +18,12 @@
                         <field name="country_id" options="{'no_create': True}"/>
                         <field name="start_date"/>
                     </group>
+                    <group string="WhatsApp sending">
+                        <field name="sending_enabled"/>
+                        <field name="notice1_template_id" options="{'no_create': True}"/>
+                        <field name="notice2_template_id" options="{'no_create': True}"/>
+                        <field name="late_grace_days"/>
+                    </group>
                     <group string="Consent">
                         <field name="auto_send_consent"/>
                         <field name="consent_text" nolabel="0"/>

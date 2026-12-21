@@ -14,4 +14,19 @@
         <field name="numbercall">-1</field>
         <field name="active" eval="False"/>
     </record>
+
+    <!-- Inactive on purpose. 14:00 UTC is 08:00 in Mexico City. The task also
+         checks the master switch in the settings and skips weekends. -->
+    <record id="cron_recertification_send" model="ir.cron">
+        <field name="name">Recertification: send WhatsApp notices</field>
+        <field name="model_id" ref="model_pao_recertification"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_notices()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 14:00:00')"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="False"/>
+    </record>
 </odoo>

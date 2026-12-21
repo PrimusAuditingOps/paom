@@ -63,6 +63,20 @@ class PaoRecertConfig(models.Model):
         string='Days without reply after notice 2 before a call', default=3)
     activity_days = fields.Integer(
         string='Activity deadline (business days)', default=5)
+    sending_enabled = fields.Boolean(
+        string='Automatic sending enabled', default=False,
+        help='Master switch of the daily sending task. The manual buttons '
+             'of each case do not depend on it.')
+    notice1_template_id = fields.Many2one(
+        'whatsapp.template', string='Notice 1 template',
+        domain="[('model', '=', 'pao.recertification'), ('status', '=', 'approved')]")
+    notice2_template_id = fields.Many2one(
+        'whatsapp.template', string='Notice 2 template',
+        domain="[('model', '=', 'pao.recertification'), ('status', '=', 'approved')]")
+    late_grace_days = fields.Integer(
+        string='Tolerance for late notices (days)', default=7,
+        help='A notice whose date passed more than this many days ago is '
+             'not sent automatically; the case is left for manual follow-up.')
     data_alert_days = fields.Integer(
         string='Missing data alert (days before notice 1)', default=30,
         help='When a case still has no accepted contact this many days '
