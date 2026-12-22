@@ -103,26 +103,36 @@
                 <field name="email"/>
                 <field name="assessment_date"/>
                 <field name="responsible_id"/>
+                <field name="state"/>
 
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <strong>
-                                <field name="first_name"/> <field name="last_name"/>
-                            </strong>
+                        <div t-attf-class="oe_kanban_global_click
+                            {{ record.state.raw_value == 'not_scheduled' ? 'bg-warning-subtle border border-warning' : '' }}
+                            {{ record.state.raw_value == 'completed' ? 'bg-success-subtle border border-success' : '' }}">
 
-                            <div>
-                                <field name="email"/>
-                            </div>
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong>
+                                        <field name="first_name"/>
+                                        <field name="last_name"/>
+                                    </strong>
+                                    <field name="state" widget="badge"/>
+                                </div>
 
-                            <div>
-                                <span>Assessment Date: </span>
-                                <field name="assessment_date"/>
-                            </div>
+                                <div>
+                                    <field name="assessment_type"/>
+                                </div>
 
-                            <div>
-                                <span>Responsible: </span>
-                                <field name="responsible_id"/>
+                                <div class="mt-2">
+                                    <span>Assessment Date: </span>
+                                    <field name="assessment_date"/>
+                                </div>
+
+                                <div>
+                                    <span>Responsible: </span>
+                                    <field name="responsible_id"/>
+                                </div>
                             </div>
                         </div>
                     </t>
@@ -150,7 +160,7 @@
     <record id="action_qa_assessments" model="ir.actions.act_window">
         <field name="name">QA Assessments</field>
         <field name="res_model">pao.qa.assessments</field>
-        <field name="view_mode">tree,form,kanban</field>
+        <field name="view_mode">kanban,tree,form</field>
         <field name="search_view_id" ref="view_qa_assessment_search"/>
     </record>
 </odoo>
