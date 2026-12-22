@@ -41,24 +41,24 @@
                     </div>
                     <group>
                         <group>
-                            <field name="can_edit_assessment_fields" invisible="1"/>
-                            <field name="partner_id" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="first_name" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="last_name" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="email" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="country_id" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="assessment_type" readonly="state == 'completed' or can_edit_assessment_fields" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
-                            <field name="assessment_scope" readonly="state == 'completed' or can_edit_assessment_fields" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
-                            <field name="priority" readonly="state == 'completed' or can_edit_assessment_fields" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="is_qa_regular_user" invisible="1"/>
+                            <field name="partner_id" readonly="state == 'completed' or is_qa_regular_user"/>
+                            <field name="first_name" readonly="state == 'completed' or is_qa_regular_user"/>
+                            <field name="last_name" readonly="state == 'completed' or is_qa_regular_user"/>
+                            <field name="email" readonly="state == 'completed' or is_qa_regular_user"/>
+                            <field name="country_id" readonly="state == 'completed' or is_qa_regular_user"/>
+                            <field name="assessment_type" readonly="state == 'completed' or is_qa_regular_user" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="assessment_scope" readonly="state == 'completed' or is_qa_regular_user" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="priority" readonly="state == 'completed' or is_qa_regular_user" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
                         </group>
                         <group>
-                            <field name="target_date" invisible="target_date == False" readonly="can_edit_assessment_fields"/>
-                            <field name="assessment_date" readonly="state == 'completed' or can_edit_assessment_fields"/>
+                            <field name="target_date" invisible="target_date == False" readonly="is_qa_regular_user"/>
+                            <field name="assessment_date" readonly="state == 'completed'"/>
                             <field name="next_evaluation_date" readonly="1" invisible="state != 'completed'"/>
-                            <field name="scheme" invisible="1" readonly="state == 'completed' or can_edit_assessment_fields" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
-                            <field name="assessor" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="responsible_id" readonly="state == 'completed' or can_edit_assessment_fields"/>
-                            <field name="purchase_order_id" readonly="state == 'completed' or can_edit_assessment_fields"/>
+                            <field name="scheme" invisible="1" readonly="state == 'completed' or is_qa_regular_user" options="{'no_create': True, 'no_create_edit': True, 'no_edit': True}"/>
+                            <field name="assessor" readonly="state == 'completed'"/>
+                            <field name="responsible_id" readonly="state == 'completed'"/>
+                            <field name="purchase_order_id" readonly="state == 'completed'"/>
                             <field name="source" readonly="1"/>
                             <field name="tracker_year" readonly="1" invisible="source != 'import' or not tracker_year"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>

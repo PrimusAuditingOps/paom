@@ -121,13 +121,13 @@ class PaoQaAssessment(models.Model):
         compute='_compute_current_indicator',
     )
     
-    can_edit_assessment_fields = fields.Boolean(
-        compute='_compute_can_edit_assessment_fields',
+    is_qa_regular_user = fields.Boolean(
+        compute='_compute_is_qa_regular_user',
     )
 
     @api.depends_context('uid')
-    def _compute_can_edit_assessment_fields(self):
-        is_qa_user = (
+    def _compute_is_qa_regular_user(self):
+        is_qa_regular_user = (
             self.env.user.has_group(
                 'pao_qa_assesments_tracker.group_qa_user'
             )
@@ -137,7 +137,7 @@ class PaoQaAssessment(models.Model):
         )
 
         for record in self:
-            record.can_edit_assessment_fields = is_qa_user
+            record.is_qa_regular_user = is_qa_regular_user
 
     # ---------------------------------------------------------
     # Display fields
