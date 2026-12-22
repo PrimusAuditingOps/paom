@@ -1,9 +1,40 @@
-
-from odoo import api, models
+from odoo import api, fields, models
 
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
+
+    qa_assessment_ids = fields.One2many(
+        comodel_name='pao.qa.assessments',
+        inverse_name='purchase_order_id',
+        string='QA Assessments',
+    )
+
+    qa_assessment_count = fields.Integer(
+        string='QA Assessments',
+        compute='_compute_qa_assessment_count',
+    )
+
+    @api.depends('qa_assessment_ids')
+    def _compute_qa_assessment_count(self):
+        for order in self:
+            order.qa_assessment_count = len(order.qa_assessment_ids)
+
+    def action_view_qa_assessments(self):
+        self.ensure_one()
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'QA Assessments',
+            'res_model': 'pao.qa.assessments',
+            'view_mode': 'list,form',
+            'domain': [
+                ('purchase_order_id', '=', self.id),
+            ],
+            'context': {
+                'default_purchase_order_id': self.id,
+            },
+        }
 
     def write(self, vals):
         result = super().write(vals)

@@ -15,6 +15,7 @@
         'views/qa_assessment_views.xml',
         'views/qa_assessment_catalog_views.xml',
         'views/res_partner_views.xml',
+        'views/purchase_order_views.xml',
         'wizard/import_wizard_views.xml',
         'views/menus.xml',
         'data/cron.xml',
