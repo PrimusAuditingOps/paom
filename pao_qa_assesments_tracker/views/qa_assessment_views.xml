@@ -41,6 +41,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="can_edit_assessment_fields" invisible="1"/>
                             <field name="partner_id" readonly="state == 'completed' or can_edit_assessment_fields"/>
                             <field name="first_name" readonly="state == 'completed' or can_edit_assessment_fields"/>
                             <field name="last_name" readonly="state == 'completed' or can_edit_assessment_fields"/>
