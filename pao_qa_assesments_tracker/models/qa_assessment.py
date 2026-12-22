@@ -120,6 +120,24 @@ class PaoQaAssessment(models.Model):
         string='',
         compute='_compute_current_indicator',
     )
+    
+    can_edit_assessment_fields = fields.Boolean(
+        compute='_compute_can_edit_assessment_fields',
+    )
+
+    @api.depends_context('uid')
+    def _compute_can_edit_assessment_fields(self):
+        is_qa_user = (
+            self.env.user.has_group(
+                'pao_qa_assesments_tracker.group_qa_user'
+            )
+            and not self.env.user.has_group(
+                'pao_qa_assesments_tracker.group_qa_manager'
+            )
+        )
+
+        for record in self:
+            record.can_edit_assessment_fields = is_qa_user
 
     # ---------------------------------------------------------
     # Display fields
