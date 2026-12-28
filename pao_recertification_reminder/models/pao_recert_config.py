@@ -73,6 +73,10 @@ class PaoRecertConfig(models.Model):
     notice2_template_id = fields.Many2one(
         'whatsapp.template', string='Notice 2 template',
         domain="[('model', '=', 'pao.recertification'), ('status', '=', 'approved')]")
+    bot_enabled = fields.Boolean(
+        string='Bot answers automatically', default=False,
+        help='When off, replies only reach the conversation and the case '
+             'history; nobody answers automatically.')
     late_grace_days = fields.Integer(
         string='Tolerance for late notices (days)', default=7,
         help='A notice whose date passed more than this many days ago is '

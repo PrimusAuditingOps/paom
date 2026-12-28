@@ -5,3 +5,5 @@ access_pao_recert_contact_user,pao.recert.contact user,model_pao_recert_contact,
 access_pao_recert_contact_manager,pao.recert.contact manager,model_pao_recert_contact,group_recert_manager,1,1,1,1
 access_pao_recertification_user,pao.recertification user,model_pao_recertification,group_recert_user,1,1,1,0
 access_pao_recertification_manager,pao.recertification manager,model_pao_recertification,group_recert_manager,1,1,1,1
+access_pao_recert_lost_reason_user,pao.recert.lost.reason user,model_pao_recert_lost_reason,group_recert_user,1,0,0,0
+access_pao_recert_lost_reason_manager,pao.recert.lost.reason manager,model_pao_recert_lost_reason,group_recert_manager,1,1,1,1

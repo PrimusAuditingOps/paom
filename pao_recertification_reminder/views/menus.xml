@@ -6,6 +6,9 @@
               parent="menu_recert_root" action="pao_recertification_action" sequence="10"/>
     <menuitem id="menu_recert_contacts" name="Reminder contacts"
               parent="menu_recert_root" action="pao_recert_contact_action" sequence="20"/>
+    <menuitem id="menu_recert_lost_reasons" name="Lost reasons"
+              parent="menu_recert_root" action="pao_recert_lost_reason_action"
+              groups="group_recert_manager" sequence="80"/>
     <menuitem id="menu_recert_config" name="Settings"
               parent="menu_recert_root" action="pao_recert_config_action"
               groups="group_recert_manager" sequence="90"/>

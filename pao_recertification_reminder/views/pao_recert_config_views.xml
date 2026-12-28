@@ -23,6 +23,7 @@
                         <field name="notice1_template_id" options="{'no_create': True}"/>
                         <field name="notice2_template_id" options="{'no_create': True}"/>
                         <field name="late_grace_days"/>
+                        <field name="bot_enabled"/>
                     </group>
                     <group string="Consent">
                         <field name="auto_send_consent"/>

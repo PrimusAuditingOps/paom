@@ -50,7 +50,10 @@
                         </group>
                         <group string="Result">
                             <field name="skip_reason" invisible="state != 'skipped'"/>
-                            <field name="lost_reason" invisible="state != 'lost'"/>
+                            <field name="lost_reason_id" invisible="state != 'lost'" options="{'no_create': True}"/>
+                            <field name="lost_comment" invisible="state != 'lost'"/>
+                            <field name="bot_paused"/>
+                            <field name="bot_step"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
                         </group>

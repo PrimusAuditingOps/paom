@@ -88,15 +88,10 @@ class PaoRecertification(models.Model):
         domain=[('share', '=', False)])
     sale_order_id = fields.Many2one(
         'sale.order', string='Quotation', copy=False, tracking=True)
-    lost_reason = fields.Selection([
-        ('price', 'Price'),
-        ('dates', 'Dates or availability'),
-        ('scope', 'Scope or scheme change'),
-        ('other_body', 'Another certification body'),
-        ('closed', 'Operation closed or paused'),
-        ('not_needed', 'No longer needed'),
-        ('other', 'Other'),
-    ], string='Lost reason', tracking=True)
+    lost_reason_id = fields.Many2one(
+        'pao.recert.lost.reason', string='Lost reason', tracking=True,
+        ondelete='restrict')
+    lost_comment = fields.Char(string='Lost comment')
     notes = fields.Text()
     data_activity_created = fields.Boolean(copy=False)
     expiry_date_text = fields.Char(
@@ -405,6 +400,7 @@ class PaoRecertification(models.Model):
             ('state', '=', 'notice1_sent'),
             ('notice2_sent_on', '=', False),
             ('notice1_sent_on', '<=', limit),
+            ('bot_paused', '=', False),
             ('notice2_date', '<=', today),
             ('expiry_date', '>=', today),
         ])
@@ -413,6 +409,14 @@ class PaoRecertification(models.Model):
 
     @api.model
     def _send_one(self, case, number):
+        if number == 1 and self.search_count([
+                ('contact_id', '=', case.contact_id.id),
+                ('id', '!=', case.id),
+                ('state', 'in', ('notice1_sent', 'waiting_info', 'notice2_sent'))]):
+            # one conversation at a time per contact: it waits for the next day
+            _logger.info('Recertification %s waits: its contact is in another conversation.',
+                         case.name)
+            return
         try:
             with self.env.cr.savepoint():
                 case._send_notice(number)
