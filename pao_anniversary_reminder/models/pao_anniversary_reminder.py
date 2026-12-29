@@ -302,7 +302,7 @@ class PaoAnniversaryReminder(models.Model):
                     'registrynumber_id': line.registrynumber_id.id,
                     'name': line.organization_id.name + ' - ' +line.registrynumber_id.name,
                     'service_start_date': line.service_start_date,
-                    'email_address': (line.registrynumber_id.contract_email).strip(),
+                    'email_address': (line.registrynumber_id.contract_email or '').strip(),
                     'status': 'pending',
                     'language_id': self._set_reminder_language(line.organization_id.country_id.code).id,
                     'purchase_order_id': line.order_id.id,
