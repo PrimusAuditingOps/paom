@@ -308,6 +308,20 @@ class CustomerPortal(portal.CustomerPortal):
         product_ids_list = []
         product_ids_hectares_list = []
         production_site = json.loads(sites)  
+
+        # Validate before unlink: the current sites are replaced by the received ones
+        required_keys = ("country", "state", "city", "contactcountry", "contactstate", "contactcity")
+        incomplete_sites = [
+            obj["name"] for obj in production_site
+            if not all(obj.get(key) for key in required_keys)
+            or not obj.get("products")
+            or not all(product.get("productid") for product in obj["products"])
+        ]
+        if incomplete_sites:
+            return {
+                'error': "Falta país, estado, ciudad o producto en los siguientes sitios:\n\n" + "\n".join(incomplete_sites)
+            }
+
         request.env['pao.globalgap.production.site'].sudo().search([("organization_id","=",fr_sudo.organization_id.id)]).unlink()
         
         for obj in production_site:
@@ -318,9 +332,9 @@ class CustomerPortal(portal.CustomerPortal):
                 "site_is": obj["site_is"],
                 "address": obj["address"],
                 "postal_address": obj["postal_address"],
-                "city_id": obj["city"],
-                "state_id": obj["state"],
-                "country_id": obj["country"],
+                "city_id": int(obj["city"] or 0) or False,
+                "state_id": int(obj["state"] or 0) or False,
+                "country_id": int(obj["country"] or 0) or False,
                 "zip": obj["zip"],
                 "telephone": obj["telephone"],
                 "email": obj["email"],
@@ -330,9 +344,9 @@ class CustomerPortal(portal.CustomerPortal):
                 "contact_telephone": obj["contacttelephone"],
                 "contact_email": obj["contactemail"],
                 "contact_address": obj["contactaddress"], 
-                "contact_country_id": obj["contactcountry"], 
-                "contact_state_id": obj["contactstate"], 
-                "contact_city_id": obj["contactcity"], 
+                "contact_country_id": int(obj["contactcountry"] or 0) or False, 
+                "contact_state_id": int(obj["contactstate"] or 0) or False, 
+                "contact_city_id": int(obj["contactcity"] or 0) or False, 
                 "contact_zip": obj["contactzip"],
                 "not_direct_line_memebers_grasp": "",
                 "not_direct_line_quantity_members_grasp": "",
@@ -357,7 +371,7 @@ class CustomerPortal(portal.CustomerPortal):
                     "parallel_property": product["po"],
                     "to_certificate": product["certify"],
                     "hectares_in_production": product["hectareas"],
-                    "product_id": product["productid"],
+                    "product_id": int(product["productid"] or 0) or False,
                 }
                 product = request.env['pao.globalgap.production.site.product'].sudo().create(product_data)
                 
