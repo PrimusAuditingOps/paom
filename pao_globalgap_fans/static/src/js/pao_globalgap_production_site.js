@@ -609,15 +609,15 @@ publicWidget.registry.globalgapproductionsite = publicWidget.Widget.extend({
                 $("#address").focus();
                 alert("Por favor capture una dirección para el Sitio de producción o PHU.");
             }
-            else if($("#sitecountry").val().length == 0){
+            else if(!$("#sitecountry").val()){
                 $("#sitecountry").focus();
                 alert("Por favor capture un País para el Sitio de producción o PHU.");
             }
-            else if($("#sitestate").val().trim().length == 0){
+            else if(!$("#sitestate").val()){
                 $("#sitestate").focus();
                 alert("Por favor capture un Estado para el Sitio de producción o PHU.");
             }
-            else if($("#sitecity").val().trim().length == 0){
+            else if(!$("#sitecity").val()){
                 $("#sitecity").focus();
                 alert("Por favor capture una Ciudad para el Sitio de producción o PHU.");
             }
@@ -649,15 +649,15 @@ publicWidget.registry.globalgapproductionsite = publicWidget.Widget.extend({
                 $("#contactaddress").focus();
                 alert("Por favor capture una Dirección del Contacto para el Sitio de producción o PHU.");
             }
-            else if($("#contaccountry").val().trim().length == 0){
+            else if(!$("#contaccountry").val()){
                 $("#contaccountry").focus();
                 alert("Por favor capture una País del Contacto para el Sitio de producción o PHU.");
             }
-            else if($("#contactstate").val().trim().length == 0){
+            else if(!$("#contactstate").val()){
                 $("#contactstate").focus();
                 alert("Por favor capture un Estado del Contacto para el Sitio de producción o PHU.");
             }
-            else if($("#contaccity").val().trim().length == 0){
+            else if(!$("#contaccity").val()){
                 $("#contaccity").focus();
                 alert("Por favor capture una Ciudad del Contacto para el Sitio de producción o PHU.");
             }
@@ -750,7 +750,7 @@ publicWidget.registry.globalgapproductionsite = publicWidget.Widget.extend({
 
         },
         _onClickProduct: function (ev) {
-            if($("#product").val().length == 0){
+            if(!$("#product").val()){
                 $("#product").focus();
                 alert("Por favor capture un Producto.");
             }
@@ -804,7 +804,7 @@ publicWidget.registry.globalgapproductionsite = publicWidget.Widget.extend({
 
             const selectedValue = document.getElementById("not_direct_line_memebers_grasp").value;
 
-            if (selectedValue !== "1") { // If "1" is not selected, skip validation
+            if (selectedValue === "2") {
                 return true;
             }
 
@@ -949,12 +949,42 @@ publicWidget.registry.globalgapproductionsite = publicWidget.Widget.extend({
                 return;
             }
 
+            // Validate location and products in all sites
+            const incompleteSites = [];
+            sites.forEach(site => {
+                const missing = [];
+                if (!site.country) missing.push("País");
+                if (!site.state) missing.push("Estado");
+                if (!site.city) missing.push("Ciudad");
+                if (!site.contactcountry) missing.push("País del contacto");
+                if (!site.contactstate) missing.push("Estado del contacto");
+                if (!site.contactcity) missing.push("Ciudad del contacto");
+                if (!site.products || site.products.length === 0 || site.products.some(product => !product.productid)) {
+                    missing.push("Producto");
+                }
+                if (missing.length > 0) {
+                    incompleteSites.push(site.name + ": " + missing.join(", "));
+                }
+            });
+
+            if (incompleteSites.length > 0) {
+                alert(
+                    "Falta información en los siguientes sitios. Utilice el botón Actualizar de cada uno para completarla (si falta el producto, elimine el renglón vacío y agréguelo de nuevo):\n\n" +
+                    incompleteSites.join("\n")
+                );
+                return;
+            }
+
             // If everything is OK → send request
             await this.rpc('/pao/fillout/fans/production_site_phu', {
                 'cr_token': $("#fr_token").val().trim(),
                 'cr_id': $("#fr_id").val().trim(),
                 'sites': $("#sites").val().trim(),
             }).then(function (data) {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
                 window.location = data.redirect_url;
             });
             
